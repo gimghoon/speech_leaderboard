@@ -134,7 +134,7 @@
         <tbody>
           <tr><td><strong>Ext-test</strong></td><td>LiveKit eot-bench-data <code>ko</code>의 고정 절반</td><td class="num">188</td><td class="num">186</td><td><strong>주 순위</strong></td></tr>
           <tr><td>Ext-dev</td><td>같은 자료의 나머지 절반</td><td class="num">189</td><td class="num">196</td><td>판단 규칙·체크포인트 선택</td></tr>
-          <tr><td>Synth-Diag <span class="tag-synth">합성</span></td><td>Zeroth-Korean test 화자 10명의 낭독에 쉼 삽입·문장 이어붙이기</td><td class="num">400</td><td class="num">573</td><td>긴 멈춤 진단 전용</td></tr>
+          <tr><td>Synth-Diag <span class="tag-synth">합성</span></td><td>Zeroth-Korean test 화자 10명의 낭독에 쉼 삽입·문장 이어붙이기 · <a href="https://huggingface.co/datasets/gimghoon/ko-eot-synth-diag">Hugging Face에서 받기</a></td><td class="num">400</td><td class="num">573</td><td>긴 멈춤 진단 전용</td></tr>
           <tr><td>Train-auto <span class="tag-synth">합성</span></td><td>MINDS-14 ko 실제 멈춤 + Zeroth-Korean 쉼 삽입·이어붙이기</td><td class="num">6,164</td><td class="num">—</td><td>학습 (기준 모델 K1)</td></tr>
         </tbody>
       </table>
@@ -246,7 +246,7 @@ python -m evaluator.score --annotations data/ext_ko/test.jsonl --scores scores/m
 python tools/fetch_ext_ko.py data/ext_ko && python tools/split_ext_ko.py data/ext_ko
 python -m evaluator.score --annotations data/ext_ko/annotations.jsonl --vad-rule --dataset ext_ko   # 평가기 검증
 python tests/test_metrics.py</code></pre>
-    <p>Colab 노트북 <code>notebooks/04_evaluate.ipynb</code>가 데이터 준비부터 리더보드까지 전체 흐름을 보여 줍니다. 기획서는 <code>docs/proposal_v3.md</code>, 정답 작성 지침은 <code>docs/annotation_guideline.md</code>에 있습니다.</p>
+    <p>Colab 노트북 두 개로 전체를 다시 만들 수 있습니다: <a href="https://colab.research.google.com/github/gimghoon/speech_leaderboard/blob/main/notebooks/04_evaluate.ipynb">04_evaluate</a>(데이터 준비부터 리더보드까지, CPU)와 <a href="https://colab.research.google.com/github/gimghoon/speech_leaderboard/blob/main/notebooks/03_train_k1.ipynb">03_train_k1</a>(K1 학습, GPU). Synth-Diag는 <a href="https://huggingface.co/datasets/gimghoon/ko-eot-synth-diag">Hugging Face</a>에서 받습니다. 기획서는 <code>docs/proposal_v3.md</code>, 정답 작성 지침은 <code>docs/annotation_guideline.md</code>에 있습니다.</p>
   </section>
 
   <section id="references" class="wrap">

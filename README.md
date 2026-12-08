@@ -4,6 +4,8 @@
 
 - 저장소: [gimghoon/speech_leaderboard](https://github.com/gimghoon/speech_leaderboard)
 - 리더보드 사이트: <https://gimghoon.github.io/speech_leaderboard/>
+- Synth-Diag 데이터셋: [gimghoon/ko-eot-synth-diag](https://huggingface.co/datasets/gimghoon/ko-eot-synth-diag) (합성, CC BY 4.0, 카드: [docs/synth_diag_card.md](docs/synth_diag_card.md))
+- 재현 노트북(Colab): [04_evaluate](https://colab.research.google.com/github/gimghoon/speech_leaderboard/blob/main/notebooks/04_evaluate.ipynb) · [03_train_k1](https://colab.research.google.com/github/gimghoon/speech_leaderboard/blob/main/notebooks/03_train_k1.ipynb)
 - 이전 버전(MInDS-14 파일럿, 10월 29일): 태그 [`v1-pilot`](https://github.com/gimghoon/speech_leaderboard/tree/v1-pilot)
 
 한국어 음성 대화에서 사용자가 잠깐 멈출 때는 **기다리고(HOLD)**, 정말 말을 끝냈을 때는 **빠르게 종료(END)** 를 판단하는지 평가하는 리더보드입니다. 직접 녹음 없이 공개 자료만 씁니다. 기획서: [docs/proposal_v3.md](docs/proposal_v3.md) (v2와 설계 검토: `docs/proposal_v2.md`, `docs/design_review.md`)
@@ -14,7 +16,7 @@
 |---|---|---|---|
 | **Ext-test** | LiveKit eot-bench-data `ko`의 고정 절반 | 188개 | **주 순위** |
 | Ext-dev | 같은 자료의 나머지 절반 | 189개 | 판단 규칙·체크포인트 선택 |
-| Synth-Diag | Zeroth-Korean test 화자 낭독에 쉼 삽입·문장 이어붙이기 | 400개 | 긴 멈춤 진단 전용 (**합성**, 순위 제외) |
+| Synth-Diag | Zeroth-Korean test 화자 낭독에 쉼 삽입·문장 이어붙이기 ([Hugging Face](https://huggingface.co/datasets/gimghoon/ko-eot-synth-diag)) | 400개 | 긴 멈춤 진단 전용 (**합성**, 순위 제외) |
 | Train-auto | MINDS-14 ko 실제 멈춤 + Zeroth-Korean 쉼 삽입·이어붙이기 + TTS 머뭇거림(선택) | 생성량 조절 | 학습 |
 
 Ext-dev와 Ext-test는 학습에 쓰지 않습니다. 정답이 공개된 자료라서, 제출은 코드로 받고 운영자가 다시 실행합니다(규칙: 기획서 5장).
@@ -56,10 +58,12 @@ tools/prepare_audio.py, build_annotations.py, data/prompts.csv, docs/recording_p
 pip install -r requirements.txt
 python tools/fetch_ext_ko.py data/ext_ko          # eot-bench ko 377개 (CC BY 4.0)
 python tools/split_ext_ko.py data/ext_ko          # → data/ext_ko/dev.jsonl, test.jsonl
-# Synth-Diag: Zeroth-Korean test 분할로 생성 (쉼 길이 4구간 균등, 말차례당 쉼 1개)
+# Synth-Diag: Hugging Face에서 받기 (아래 생성 명령과 같은 파일)
+hf download gimghoon/ko-eot-synth-diag --repo-type dataset --local-dir data/synth_diag --include 'diag.jsonl' 'audio/*.wav'
+# 또는 Zeroth-Korean test 분할로 직접 생성 (쉼 길이 4구간 균등, 말차례당 쉼 1개)
 python -m traindata.make_train_auto extract-zeroth data/sources/zeroth_test test.parquet
 python -m traindata.make_train_auto build --zeroth data/sources/zeroth_test --out data/synth_diag \
-       --n-t2 200 --n-t3 200 --pause-bins 0.3-0.6,0.6-1.2,1.2-2,2-3 --single-split diag
+       --n-t2 200 --n-t3 200 --seed 7 --pause-bins 0.3-0.6,0.6-1.2,1.2-2,2-3 --single-split diag
 python tools/listen_sample.py data/synth_diag/diag.jsonl --per-kind 10 --out work/listen_diag   # 청취 검사
 ```
 
@@ -112,7 +116,7 @@ python -m traindata.make_tts_turns --backend melo --out data/train_auto_t4   # �
 - 침묵 구간은 원본 배경음으로 채우고, 모든 턴에 배경 소음을 깔아서 끼워 넣은 흔적이 단서가 되지 않게 했습니다.
 - dev 분할은 화자(t4는 대본) 단위로 나눴습니다.
 
-참가자 모델은 `evaluator/api.py`의 `Detector`를 상속해 `predict(audio, t, silence_dur) -> 확률`만 구현하면 됩니다. 예시는 `baselines/`에 있고, 전체 흐름은 `notebooks/04_evaluate.ipynb`(Colab)에 있습니다.
+참가자 모델은 `evaluator/api.py`의 `Detector`를 상속해 `predict(audio, t, silence_dur) -> 확률`만 구현하면 됩니다. 예시는 `baselines/`에 있고, 전체 흐름은 `notebooks/04_evaluate.ipynb`(평가, CPU)와 `notebooks/03_train_k1.ipynb`(K1 학습, GPU)에 있습니다.
 
 ## 홈페이지 (`site/`)
 
