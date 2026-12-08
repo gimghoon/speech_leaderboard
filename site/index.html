@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한국어 말차례 종료 판단 리더보드</title>
+<meta name="description" content="한국어 음성 대화에서 사용자의 멈춤을 기다리고, 말이 끝나면 빨리 알아차리는지 평가하는 공개 리더보드">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='12' width='9' height='8' rx='2' fill='%23257de0'/%3E%3Crect x='14' y='12' width='5' height='8' fill='%23f47230' opacity='.5'/%3E%3Crect x='21' y='12' width='9' height='8' rx='2' fill='%23257de0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="#top">말차례 종료 판단 <span class="brand-sub">Korean EOT Leaderboard</span></a>
+    <nav aria-label="섹션">
+      <a href="#leaderboard">리더보드</a>
+      <a href="#task">과제</a>
+      <a href="#data">데이터</a>
+      <a href="#evaluation">평가</a>
+      <a href="#baselines">기준 모델</a>
+      <a href="#listen">들어 보기</a>
+      <a href="#submit">제출</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <p class="eyebrow">한국어 · 실시간 음성 대화 · 말차례 종료(End-of-Turn)</p>
+    <h1>잠깐 멈춘 걸까, 말을 끝낸 걸까?</h1>
+    <p class="lede">음성 AI는 사용자가 조용해지면 응답할지 말지 정해야 합니다. 너무 빨리 응답하면 생각 중인 사람의 말을 끊고, 너무 늦으면 대화가 굼뜹니다.
+      이 리더보드는 한국어 음성에서 <strong>멈춤(HOLD)은 기다리고 말차례 종료(END)는 빨리 알아차리는지</strong>를 같은 조건에서 비교합니다.</p>
+    <div class="hero-facts">
+      <div class="fact"><span class="fact-label">주 순위</span><span class="fact-value">Ext-test Lat@5%</span><span class="fact-note">끊는 비율 5% 이하에서 가장 짧은 평균 응답 지연</span></div>
+      <div class="fact"><span class="fact-label">평가 세트</span><span class="fact-value">188 + 189 + 400</span><span class="fact-note">Ext-test · Ext-dev · Synth-Diag(합성)</span></div>
+      <div class="fact"><span class="fact-label">평가기</span><span class="fact-value">eot-bench 호환</span><span class="fact-note">침묵 규칙 점수가 공개 수치와 정확히 일치</span></div>
+    </div>
+  </section>
+
+  <section id="leaderboard" class="wrap">
+    <h2>리더보드</h2>
+    <p class="section-note">순위는 <strong>Ext-test의 Lat@5%</strong>(낮을수록 좋음)로 매깁니다. 괄호 안은 bootstrap 95% 신뢰구간입니다.
+      <em>Fixed</em>는 Ext-dev에서 고른 판단 규칙 하나를 Ext-test에 그대로 적용한 결과로, 곡선 지표가 얼마나 낙관적인지 보여 줍니다.
+      Synth-Diag는 합성 진단 세트라 순위에 넣지 않습니다.</p>
+    <div class="table-scroll">
+      <table class="lb" id="lb-table">
+        <thead>
+          <tr>
+            <th scope="col" class="num">#</th>
+            <th scope="col">모델</th>
+            <th scope="col">그룹</th>
+            <th scope="col" tabindex="0" class="num sortable" data-key="ext_test:lat@5%" aria-sort="ascending">Ext-test<br>Lat@5%</th>
+            <th scope="col" tabindex="0" class="num sortable" data-key="ext_test:lat@10%">Lat@10%</th>
+            <th scope="col" tabindex="0" class="num sortable" data-key="ext_test:fcr@300ms">FCR@300ms</th>
+            <th scope="col" tabindex="0" class="num sortable" data-key="ext_test:fcr@600ms">FCR@600ms</th>
+            <th scope="col" class="num">Fixed<br>지연 / FCR</th>
+            <th scope="col" tabindex="0" class="num sortable" data-key="ext_dev:lat@5%">Ext-dev<br>Lat@5%</th>
+            <th scope="col" tabindex="0" class="num sortable" data-key="synth_diag:lat@5%">Synth-Diag<br>Lat@5% <span class="tag-synth">합성</span></th>
+            <th scope="col" class="num">RTF</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="table-foot" id="lb-foot"></p>
+    <ul class="group-legend">
+      <li><span class="badge g-R">R</span> 규칙 기반</li>
+      <li><span class="badge g-G">G</span> 일반 사전학습 모델 (한국어 추가 학습 없음)</li>
+      <li><span class="badge g-K">K</span> 한국어 적응 모델 (우리 개선)</li>
+    </ul>
+
+    <div class="chart-grid">
+      <figure class="chart-card">
+        <figcaption>
+          <span class="chart-title">FCR–지연 곡선 (Ext-test)</span>
+          <span class="chart-sub">판단 규칙 5,454개 중 각 지연에서 가장 낮은 끊는 비율. 왼쪽 아래일수록 좋습니다.</span>
+        </figcaption>
+        <div class="legend" id="curve-legend"></div>
+        <div class="chart" id="curve-chart" role="img" aria-label="모델별 FCR–지연 곡선"></div>
+        <details class="table-view"><summary>표로 보기</summary><div id="curve-table"></div></details>
+      </figure>
+      <figure class="chart-card">
+        <figcaption>
+          <span class="chart-title">멈춤 길이별 생존율 (Synth-Diag, 합성)</span>
+          <span class="chart-sub">각 모델의 Lat@5% 규칙에서 끊기지 않고 지나간 멈춤의 비율. 높을수록 좋습니다.</span>
+        </figcaption>
+        <div class="legend" id="surv-legend"></div>
+        <div class="chart" id="surv-chart" role="img" aria-label="멈춤 길이별 생존율"></div>
+        <details class="table-view"><summary>표로 보기</summary><div id="surv-table"></div></details>
+      </figure>
+    </div>
+  </section>
+
+  <section id="task" class="wrap">
+    <h2>과제</h2>
+    <div class="two-col">
+      <div>
+        <p>입력은 한 사람의 말차례 음성 하나입니다. 말차례 안의 <strong>침묵 구간</strong>마다 정답이 있습니다.</p>
+        <ul>
+          <li><strong>hold</strong>: 마지막이 아닌 침묵. 같은 사람이 다시 말을 잇습니다. 0.2~5초 길이만 채점합니다.</li>
+          <li><strong>eot</strong>: 마지막 침묵. 여기서 말차례가 끝납니다.</li>
+        </ul>
+        <p>평가기는 침묵 구간 안에서 <strong>0.1초마다</strong> 모델을 부릅니다. 모델은 그 시각까지의 음성(과거만, 16kHz)과 침묵 경과 시간을 받고,
+          <strong>"말이 끝났을 확률" p</strong>를 돌려줍니다. 미래 음성과 전사 정답은 주지 않습니다.</p>
+        <p>문장이 문법적으로 끝났어도 같은 사람이 말을 이으면 그 사이는 hold입니다. "확인해 주셔서 감사합니다. <span class="pause">[쉼]</span> 혹시 오늘…" 같은 경우가 가장 어렵습니다.</p>
+      </div>
+      <div class="timeline-card" aria-hidden="true">
+        <svg viewBox="0 0 420 150" class="timeline">
+          <rect x="10" y="40" width="110" height="26" rx="4" class="tl-speech"/>
+          <rect x="120" y="40" width="60" height="26" class="tl-hold"/>
+          <rect x="180" y="40" width="120" height="26" rx="4" class="tl-speech"/>
+          <rect x="300" y="40" width="110" height="26" class="tl-eot"/>
+          <text x="65" y="30" class="tl-label" text-anchor="middle">말소리</text>
+          <text x="150" y="30" class="tl-label" text-anchor="middle">hold</text>
+          <text x="240" y="30" class="tl-label" text-anchor="middle">말소리</text>
+          <text x="355" y="30" class="tl-label" text-anchor="middle">eot</text>
+          <g class="tl-ticks">
+            <line x1="120" y1="72" x2="120" y2="82"/><line x1="132" y1="72" x2="132" y2="82"/><line x1="144" y1="72" x2="144" y2="82"/><line x1="156" y1="72" x2="156" y2="82"/><line x1="168" y1="72" x2="168" y2="82"/>
+            <line x1="300" y1="72" x2="300" y2="82"/><line x1="312" y1="72" x2="312" y2="82"/><line x1="324" y1="72" x2="324" y2="82"/><line x1="336" y1="72" x2="336" y2="82"/><line x1="348" y1="72" x2="348" y2="82"/><line x1="360" y1="72" x2="360" y2="82"/>
+          </g>
+          <text x="210" y="100" class="tl-note" text-anchor="middle">눈금 = 0.1초마다 모델 호출</text>
+          <text x="150" y="128" class="tl-note" text-anchor="middle">여기서 응답하면 끊음</text>
+          <text x="355" y="128" class="tl-note" text-anchor="middle">빨리 응답할수록 좋음</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="data" class="wrap">
+    <h2>데이터</h2>
+    <div class="table-scroll">
+      <table class="plain">
+        <thead><tr><th>세트</th><th>출처</th><th class="num">말차례</th><th class="num">채점 hold</th><th>용도</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Ext-test</strong></td><td>LiveKit eot-bench-data <code>ko</code>의 고정 절반</td><td class="num">188</td><td class="num">186</td><td><strong>주 순위</strong></td></tr>
+          <tr><td>Ext-dev</td><td>같은 자료의 나머지 절반</td><td class="num">189</td><td class="num">196</td><td>판단 규칙·체크포인트 선택</td></tr>
+          <tr><td>Synth-Diag <span class="tag-synth">합성</span></td><td>Zeroth-Korean test 화자 10명의 낭독에 쉼 삽입·문장 이어붙이기</td><td class="num">400</td><td class="num">573</td><td>긴 멈춤 진단 전용</td></tr>
+          <tr><td>Train-auto <span class="tag-synth">합성</span></td><td>MINDS-14 ko 실제 멈춤 + Zeroth-Korean 쉼 삽입·이어붙이기</td><td class="num">6,164</td><td class="num">—</td><td>학습 (기준 모델 K1)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="notes">
+      <li><strong>고정 분할:</strong> 채점 hold 수로 정렬해 번갈아 배정하므로 누가 돌려도 같은 분할이 나오고, 양쪽 hold 수가 비슷합니다(<code>tools/split_ext_ko.py</code>).</li>
+      <li><strong>긴 멈춤은 합성으로 봅니다:</strong> Ext-ko에는 1초 이상 hold가 dev 11개, test 7개뿐이라, 쉼 길이를 0.3~0.6 / 0.6~1.2 / 1.2~2 / 2~3초에 고르게 넣은 Synth-Diag로 따로 봅니다.
+        실제 생각 멈춤의 억양 단서가 없으므로 결과는 <em>예비 분석</em>입니다.</li>
+      <li><strong>Ext 학습 금지:</strong> Ext-dev와 Ext-test는 학습에 쓰지 않습니다. Ext-dev는 파라미터 몇 개(판단 규칙, 체크포인트)를 고르는 데만 씁니다.</li>
+      <li><strong>정답:</strong> Ext는 원 제작자 라벨을 그대로 쓰고, 합성 자료는 만든 방법이 곧 정답입니다. 합성 자료는 종류마다 무작위 표본을 사람이 직접 듣고 확인합니다(통과 기준 90%).</li>
+      <li><strong>라이선스:</strong> eot-bench-data, MINDS-14, Zeroth-Korean 모두 CC BY 4.0. 이 페이지의 음성 표본도 같은 라이선스로 출처를 밝혀 사용합니다.</li>
+    </ul>
+  </section>
+
+  <section id="evaluation" class="wrap">
+    <h2>평가</h2>
+    <p>평가 정의는 <a href="https://github.com/livekit/eot-bench">LiveKit eot-bench</a>의 <code>metrics.py</code>와 같습니다. 모델의 확률을 실제 응답 시점으로 바꾸는 판단 규칙을 평가기가 직접 탐색합니다.</p>
+    <div class="formula">응답 시점 = max(<var>d</var>, p가 처음 <var>θ</var>를 넘은 시각), 그 전에 <var>T</var>가 되면 <var>T</var></div>
+    <p class="section-note"><var>θ</var> 0.00~1.00(0.01 간격) × <var>d</var> 0.2~1.0초(0.1) × <var>T</var> 1.0~3.5초(0.5) = 판단 규칙 5,454개</p>
+    <div class="table-scroll">
+      <table class="plain">
+        <thead><tr><th>지표</th><th>뜻</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Lat@5%</strong> (대표)</td><td>hold를 끊는 비율(FCR)이 5% 이하인 규칙 중 가장 짧은 eot 평균 응답 지연</td></tr>
+          <tr><td>Lat@10%</td><td>같은 방식, FCR 10% 이하</td></tr>
+          <tr><td>FCR@300ms / FCR@600ms</td><td>평균 지연이 300 / 600ms 이하인 규칙 중 가장 낮은 끊는 비율</td></tr>
+          <tr><td>Fixed</td><td>Ext-dev에서 고른 규칙 하나를 Ext-test에 그대로 적용한 지연과 FCR</td></tr>
+          <tr><td>RTF</td><td>처리 시간 ÷ 음성 길이 (CPU 기준, 1 미만이어야 실시간)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>신뢰도</h3>
+    <ul class="notes">
+      <li>모든 점수에 bootstrap 1,000회 95% 신뢰구간을 붙입니다. Ext-test는 188개라 Lat@5% 신뢰구간 폭이 약 300ms입니다.</li>
+      <li>두 모델은 같은 재표본으로 비교하는 <strong>짝지은 bootstrap</strong>으로 "A가 B보다 나을 확률"을 계산합니다. 신뢰구간이 겹쳐도 짝지은 비교로는 차이가 확실할 수 있습니다.</li>
+    </ul>
+    <h3>평가기 검증</h3>
+    <div class="table-scroll">
+      <table class="plain">
+        <thead><tr><th>모델 (Ext-ko 377개)</th><th>출처</th><th class="num">Lat@5%</th><th class="num">Lat@10%</th><th class="num">FCR@300ms</th><th class="num">FCR@600ms</th></tr></thead>
+        <tbody>
+          <tr><td>침묵 규칙</td><td>eot-bench 공개</td><td class="num">900ms</td><td class="num">700ms</td><td class="num">58.6%</td><td class="num">15.2%</td></tr>
+          <tr><td>침묵 규칙</td><td>이 평가기</td><td class="num">900ms</td><td class="num">700ms</td><td class="num">58.6%</td><td class="num">15.2%</td></tr>
+          <tr><td>Smart Turn v3.2</td><td>eot-bench 공개</td><td class="num">734ms</td><td class="num">586ms</td><td class="num">30.1%</td><td class="num">9.7%</td></tr>
+          <tr><td>Smart Turn v3.2 (CPU)</td><td>이 평가기</td><td class="num">725ms</td><td class="num">573ms</td><td class="num">23.6%</td><td class="num">9.7%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-note">FCR@300ms는 평균 지연이 300ms 경계에 붙은 규칙에서 정해져 확률값의 작은 차이에도 크게 움직입니다. 대표 점수 차이는 10ms 이내입니다.</p>
+  </section>
+
+  <section id="baselines" class="wrap">
+    <h2>기준 모델</h2>
+    <div class="cards">
+      <article class="card">
+        <h3><span class="badge g-R">R1</span> 침묵 규칙</h3>
+        <p>일정 시간 조용하면 응답합니다. 판단 규칙 탐색이 곧 "몇 ms 기다릴까"의 비교가 됩니다. 모든 모델이 넘어야 할 하한입니다.</p>
+      </article>
+      <article class="card">
+        <h3><span class="badge g-G">G1</span> Smart Turn v3.2</h3>
+        <p>pipecat-ai의 다국어 말차례 판단 모델(Whisper Tiny 인코더, 약 800만 파라미터, BSD-2). 마지막 8초 음성만 봅니다. 한국어 추가 학습 없이 그대로 씁니다.</p>
+      </article>
+      <article class="card">
+        <h3><span class="badge g-K">K1</span> Smart Turn 한국어 적응</h3>
+        <p>G1을 합성 학습 데이터 Train-auto로 미세조정했습니다. 합성 데이터만 쓰면 실제 음성 성능이 떨어져서, 원래 모델의 출력을 함께 따라 배우게 했습니다(증류 0.5, 학습률 5e-6, 1 epoch, 마지막 체크포인트).
+          실제 음성(Ext-test)에서는 G1과 차이가 없고, 합성 긴 멈춤(Synth-Diag)에서는 지연이 크게 줄었습니다. 같은 생성기로 만든 세트라 이 개선은 낙관적입니다.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="listen" class="wrap">
+    <h2>들어 보기: 끝났을까, 이어 말할까?</h2>
+    <p class="section-note">음성이 침묵이 시작되고 잠시 뒤에 멈춥니다. 이 사람이 말을 끝냈는지 직접 맞혀 보세요. 모델이 보는 정보도 여기까지입니다.</p>
+    <p class="quiz-score" id="quiz-score" aria-live="polite"></p>
+    <div class="quiz" id="quiz"></div>
+  </section>
+
+  <section id="submit" class="wrap">
+    <h2>제출</h2>
+    <p>모델은 <code>evaluator/api.py</code>의 <code>Detector</code>를 상속해 <code>predict</code> 하나만 구현하면 됩니다.</p>
+<pre><code>class MyDetector(Detector):
+    max_audio_sec = 8                        # 마지막 8초만 받기 (None이면 전부)
+    def reset(self): ...                     # 말차례마다 호출
+    def predict(self, audio, t, silence_dur) -&gt; float:
+        # audio: [0, t) 구간 16kHz float32 (읽기 전용), silence_dur: 침묵 경과 초
+        return p_end                         # 말이 끝났을 확률 0~1</code></pre>
+<pre><code># 1) 실행 (Ext-ko 전체를 한 번 돌리면 dev/test를 따로 채점할 수 있음)
+python -m evaluator.run --detector my_model.py:MyDetector \
+    --annotations data/ext_ko/annotations.jsonl --audio-dir data/ext_ko/audio --out scores/my/ext_ko.jsonl
+# 2) Ext-dev에서 판단 규칙 고르기
+python -m evaluator.score --annotations data/ext_ko/dev.jsonl --scores scores/my/ext_ko.jsonl \
+    --dataset ext_dev --name "My model (K2)" --out reports/my__ext_dev.json
+# 3) 그 규칙을 Ext-test에 Fixed로 적용
+python -m evaluator.score --annotations data/ext_ko/test.jsonl --scores scores/my/ext_ko.jsonl \
+    --dataset ext_test --name "My model (K2)" --fixed 0.91,0.6,1.5 --out reports/my__ext_test.json</code></pre>
+    <h3>규칙</h3>
+    <ol class="notes">
+      <li><strong>코드 제출:</strong> 저장소와 커밋 해시를 냅니다. 운영자가 다시 실행해 점수를 확인합니다.</li>
+      <li><strong>Ext 학습 금지:</strong> Ext-dev / Ext-test의 음성과 정답을 학습에 쓰지 않습니다.</li>
+      <li><strong>선택은 Ext-dev로만:</strong> 판단 규칙, 체크포인트, 앙상블 가중치를 Ext-test로 고르지 않습니다. Ext-dev로 고른 Fixed 규칙을 함께 냅니다.</li>
+      <li><strong>Ext-test 제출은 3회까지</strong>입니다.</li>
+      <li>외부 데이터와 모델의 출처를 적습니다.</li>
+    </ol>
+  </section>
+
+  <section id="reproduce" class="wrap">
+    <h2>재현</h2>
+<pre><code>pip install -r requirements.txt
+python tools/fetch_ext_ko.py data/ext_ko && python tools/split_ext_ko.py data/ext_ko
+python -m evaluator.score --annotations data/ext_ko/annotations.jsonl --vad-rule --dataset ext_ko   # 평가기 검증
+python tests/test_metrics.py</code></pre>
+    <p>Colab 노트북 <code>notebooks/04_evaluate.ipynb</code>가 데이터 준비부터 리더보드까지 전체 흐름을 보여 줍니다. 기획서는 <code>docs/proposal_v3.md</code>, 정답 작성 지침은 <code>docs/annotation_guideline.md</code>에 있습니다.</p>
+  </section>
+
+  <section id="references" class="wrap">
+    <h2>참고자료</h2>
+    <ul class="refs">
+      <li><a href="https://github.com/livekit/eot-bench">LiveKit eot-bench</a> · <a href="https://huggingface.co/datasets/livekit/eot-bench-data">eot-bench-data</a> (CC BY 4.0)</li>
+      <li><a href="https://github.com/pipecat-ai/smart-turn">Smart Turn (pipecat-ai)</a> · <a href="https://huggingface.co/pipecat-ai/smart-turn-v3">smart-turn-v3 모델</a> (BSD-2)</li>
+      <li><a href="https://www.openslr.org/40/">Zeroth-Korean (OpenSLR 40)</a> · <a href="https://huggingface.co/datasets/PolyAI/minds14">MINDS-14 (PolyAI)</a> (CC BY 4.0)</li>
+      <li><a href="https://arxiv.org/abs/2608.25218">TurnBench, IEEE SLT 2026</a> · <a href="https://aclanthology.org/2020.findings-emnlp.268/">TurnGPT, EMNLP Findings 2020</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">음성 AI 과제 프로젝트 · <a href="https://github.com/gimghoon/speech_leaderboard">코드와 데이터 (GitHub)</a> · 데이터는 각 출처의 라이선스를 따릅니다 · 합성 자료는 <span class="tag-synth">합성</span>으로 표시합니다</div>
+</footer>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

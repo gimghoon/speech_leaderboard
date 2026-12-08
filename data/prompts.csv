@@ -1,0 +1,61 @@
+prompt_id,pool,target_type,topic,prompt_text
+A01,A,short_end,math,12 곱하기 3은 얼마인가요? 답만 짧게 말해 주세요.
+A02,A,short_end,general,대한민국의 수도는 어디인가요? 한 단어로 답해 주세요.
+A03,A,short_end,science,물은 몇 도에서 끓나요? 짧게 답해 주세요.
+A04,A,short_end,general,일주일은 며칠인가요? 짧게 답해 주세요.
+A05,A,mid_pause,math,47 더하기 38을 암산하면서 계산 과정을 소리 내어 말해 주세요.
+A06,A,mid_pause,math,24의 약수를 작은 것부터 모두 말해 주세요. 생각하면서 천천히 말해도 됩니다.
+A07,A,mid_pause,math,100에서 7을 계속 빼면서 다섯 번까지 말해 주세요.
+A08,A,mid_pause,math,삼각형 세 각의 합이 왜 180도인지 생각나는 대로 설명해 주세요.
+A09,A,mid_pause,daily,지난주에 먹은 저녁 메뉴를 떠올리면서 생각나는 만큼 말해 주세요.
+A10,A,mid_pause,math,2x 더하기 5는 17이라는 방정식을 푸는 과정을 단계별로 설명해 주세요.
+A11,A,mid_pause,general,1년 열두 달을 12월부터 거꾸로 말해 주세요.
+A12,A,mid_pause,math,4분의 3과 3분의 2 중 어느 쪽이 큰지 비교하는 방법을 설명해 주세요.
+A13,A,filler,science,광합성이 무엇인지 친구에게 설명하듯 말해 주세요.
+A14,A,filler,tech,인터넷이 어떻게 작동하는지 아는 만큼 설명해 주세요.
+A15,A,filler,daily,라면을 맛있게 끓이는 방법을 순서대로 설명해 주세요.
+A16,A,filler,science,중력이 무엇인지 초등학생에게 설명하듯 말해 주세요.
+A17,A,filler,daily,은행 앱으로 계좌 이체하는 방법을 처음 해 보는 사람에게 설명해 주세요.
+A18,A,filler,math,확률이 무엇인지 예를 들어 설명해 주세요.
+A19,A,self_repair,daily,가장 최근에 본 영화나 드라마의 줄거리를 말해 주세요. 말하다가 틀린 부분이 생각나면 '아니'라고 하고 고쳐 말해 주세요.
+A20,A,self_repair,daily,학교 정문에서 도서관까지 가는 길을 설명해 주세요. 헷갈리면 고쳐 말해도 됩니다.
+A21,A,self_repair,math,15 곱하기 15를 암산해서 답을 말해 주세요. 처음 답이 틀렸다고 생각되면 고쳐 말해 주세요.
+A22,A,self_repair,general,한국의 사계절 특징을 말해 주세요. 더 좋은 표현이 떠오르면 바꿔 말해 주세요.
+A23,A,post_addition,math,피타고라스 정리가 무엇인지 한 문장으로 말하고 잠깐 쉰 뒤 예를 하나 덧붙여 주세요.
+A24,A,post_addition,opinion,여름과 겨울 중 어느 계절을 더 좋아하는지 먼저 말하고 잠깐 생각한 뒤 이유를 설명해 주세요.
+A25,A,post_addition,math,0으로 나눌 수 없다는 사실을 먼저 말하고 잠깐 쉰 뒤 그 이유를 설명해 주세요.
+A26,A,post_addition,opinion,가장 좋아하는 과목을 말하고 잠깐 생각한 뒤 이유를 두 가지 덧붙여 주세요.
+A27,A,post_addition,science,달의 모양이 바뀌는 이유를 한 문장으로 말하고 잠깐 쉬었다가 자세히 설명해 주세요.
+A28,A,post_addition,opinion,아침 식사가 중요한지 자신의 의견을 먼저 말하고 잠깐 쉰 뒤 이유를 덧붙여 주세요.
+A29,A,post_end_noise,math,5 더하기 9는 얼마인가요? 답을 말한 뒤에는 말없이 2~3초 동안 키보드를 가볍게 두드려 주세요.
+A30,A,post_end_noise,daily,비 오는 날 챙겨야 할 물건을 말해 주세요. 말을 마친 뒤에는 말없이 컵이나 펜을 책상에 내려놓는 소리를 내 주세요.
+B01,B,short_end,math,9 곱하기 7은 얼마인가요? 답만 짧게 말해 주세요.
+B02,B,short_end,general,한 시간은 몇 분인가요? 짧게 답해 주세요.
+B03,B,short_end,science,태양계에서 가장 큰 행성은 무엇인가요? 한 단어로 답해 주세요.
+B04,B,short_end,math,삼각형의 꼭짓점은 몇 개인가요? 짧게 답해 주세요.
+B05,B,mid_pause,math,63 빼기 28을 암산하면서 계산 과정을 소리 내어 말해 주세요.
+B06,B,mid_pause,math,36의 약수를 작은 것부터 모두 말해 주세요. 생각하면서 천천히 말해도 됩니다.
+B07,B,mid_pause,math,2의 거듭제곱을 2부터 시작해서 생각나는 만큼 말해 주세요.
+B08,B,mid_pause,math,사각형 네 각의 합이 왜 360도인지 생각나는 대로 설명해 주세요.
+B09,B,mid_pause,math,3x 빼기 4는 11이라는 방정식을 푸는 과정을 단계별로 설명해 주세요.
+B10,B,mid_pause,general,알고 있는 한국 도시 이름을 가나다순으로 다섯 개 말해 주세요.
+B11,B,mid_pause,daily,어제 하루 동안 한 일을 시간 순서대로 말해 주세요.
+B12,B,mid_pause,math,0.5와 3분의 1 중 어느 쪽이 큰지 비교하는 방법을 설명해 주세요.
+B13,B,filler,science,기후 변화가 무엇인지 친구에게 설명하듯 말해 주세요.
+B14,B,filler,tech,컴퓨터가 정보를 저장하는 방법을 아는 만큼 설명해 주세요.
+B15,B,filler,daily,김치볶음밥 만드는 방법을 순서대로 설명해 주세요.
+B16,B,filler,science,자석이 왜 서로 붙거나 밀어내는지 설명해 주세요.
+B17,B,filler,daily,지하철을 갈아타는 방법을 처음 타 보는 사람에게 설명해 주세요.
+B18,B,filler,math,평균과 중앙값의 차이를 예를 들어 설명해 주세요.
+B19,B,self_repair,daily,어릴 때 좋아했던 놀이를 설명해 주세요. 말하다가 틀린 부분이 생각나면 '아니'라고 하고 고쳐 말해 주세요.
+B20,B,self_repair,daily,버스 정류장에서 강의실까지 가는 길을 설명해 주세요. 헷갈리면 고쳐 말해도 됩니다.
+B21,B,self_repair,math,13 곱하기 14를 암산해서 답을 말해 주세요. 처음 답이 틀렸다고 생각되면 고쳐 말해 주세요.
+B22,B,self_repair,daily,좋아하는 음식의 맛을 설명해 주세요. 더 좋은 표현이 떠오르면 바꿔 말해 주세요.
+B23,B,post_addition,math,소수가 무엇인지 한 문장으로 말하고 잠깐 쉰 뒤 예를 하나 덧붙여 주세요.
+B24,B,post_addition,opinion,바다와 산 중 어디로 여행 가고 싶은지 먼저 말하고 잠깐 생각한 뒤 이유를 설명해 주세요.
+B25,B,post_addition,math,음수 곱하기 음수는 양수라는 사실을 먼저 말하고 잠깐 쉰 뒤 그 이유를 설명해 주세요.
+B26,B,post_addition,opinion,가장 유용하다고 생각하는 발명품을 말하고 잠깐 생각한 뒤 이유를 두 가지 덧붙여 주세요.
+B27,B,post_addition,science,계절이 바뀌는 이유를 한 문장으로 말하고 잠깐 쉬었다가 자세히 설명해 주세요.
+B28,B,post_addition,opinion,스마트폰 사용 시간을 줄여야 하는지 의견을 먼저 말하고 잠깐 쉰 뒤 이유를 덧붙여 주세요.
+B29,B,post_end_noise,math,8 더하기 6은 얼마인가요? 답을 말한 뒤에는 말없이 2~3초 동안 키보드를 가볍게 두드려 주세요.
+B30,B,post_end_noise,daily,더운 날 챙겨야 할 물건을 말해 주세요. 말을 마친 뒤에는 말없이 컵이나 펜을 책상에 내려놓는 소리를 내 주세요.

@@ -1,0 +1,9 @@
+numpy>=1.24
+scipy>=1.10
+soundfile>=0.12
+silero-vad>=5.1   # optional locally; tools fall back to an energy VAD without torch
+# baselines / data download
+onnxruntime>=1.17          # Smart Turn (G1)
+transformers>=4.40         # WhisperFeatureExtractor for Smart Turn
+huggingface_hub>=0.23
+pyarrow>=14                # tools/fetch_ext_ko.py

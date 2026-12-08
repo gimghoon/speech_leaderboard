@@ -1,0 +1,3 @@
+speaker_id,split,prompt_pool,age_group,device,environment,consent
+S01,val,A,20s,laptop_builtin,quiet_room,yes
+S02,test,B,20s,phone,quiet_room,yes

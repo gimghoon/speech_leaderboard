@@ -1,0 +1,9 @@
+{
+  "detector": "Smart Turn K1 (K1)",
+  "n_turns": 400,
+  "n_queries": 21432,
+  "audio_s": 6732.87,
+  "compute_s": 1456.0,
+  "rtf": 0.2163,
+  "ms_per_query": 67.94
+}

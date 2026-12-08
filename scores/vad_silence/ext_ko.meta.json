@@ -1,0 +1,9 @@
+{
+  "detector": "VAD silence rule (R1)",
+  "n_turns": 377,
+  "n_queries": 7158,
+  "audio_s": 3576.01,
+  "compute_s": 0.0,
+  "rtf": 0.0,
+  "ms_per_query": 0.0
+}

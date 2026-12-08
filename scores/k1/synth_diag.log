@@ -1,0 +1,26 @@
+Smart Turn K1 (K1): 400 turns
+  25/400 turns
+  50/400 turns
+  75/400 turns
+  100/400 turns
+  125/400 turns
+  150/400 turns
+  175/400 turns
+  200/400 turns
+  225/400 turns
+  250/400 turns
+  275/400 turns
+  300/400 turns
+  325/400 turns
+  350/400 turns
+  375/400 turns
+  400/400 turns
+{
+  "detector": "Smart Turn K1 (K1)",
+  "n_turns": 400,
+  "n_queries": 21432,
+  "audio_s": 6732.87,
+  "compute_s": 1456.0,
+  "rtf": 0.2163,
+  "ms_per_query": 67.94
+}

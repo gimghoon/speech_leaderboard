@@ -1,0 +1,9 @@
+{
+  "detector": "Smart Turn v3.2-cpu (G1)",
+  "n_turns": 377,
+  "n_queries": 7158,
+  "audio_s": 3576.01,
+  "compute_s": 484.56,
+  "rtf": 0.1355,
+  "ms_per_query": 67.7
+}
