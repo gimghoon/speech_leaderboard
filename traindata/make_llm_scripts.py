@@ -141,6 +141,8 @@ RESPONSE_SCHEMA = {
     },
 }
 
+CLOSE = re.compile(r"(없어요|없습니다|없네요|없는 것 같아요|없는 거 같아요|됐어요|됐습니다)$")
+COURTESY = re.compile(r"^(네 |아 |그럼 )?(감사|고맙|수고|안녕|들어가세요|좋은 하루)")
 BAD = re.compile(r"[^가-힣\s,.?!~]")  # anything but Hangul and light punctuation (digits, Latin, stray scripts)
 
 
@@ -154,6 +156,8 @@ def check(item: dict, out: dict) -> str | None:
         return "needs at least two segments"
     if any(BAD.search(s) for s in segs):
         return "digits or symbols left in text"
+    if any(CLOSE.search(segs[k]) and COURTESY.search(segs[k + 1]) for k in range(len(segs) - 1)):
+        return "hold after a closing that is followed only by thanks/goodbye"
     return None
 
 
