@@ -1,27 +1,27 @@
-/* Leaderboard, charts and listening quiz. Reads leaderboard.json and listen.json. */
+/* Leaderboard, FCR-latency curve, breakdown tables and listening quiz.
+   Reads leaderboard.json (built by tools/build_site_data.py from the eot-bench fork) and listen.json. */
 (function () {
   "use strict";
-  const PRIMARY = "ext_test";
+  const PRIMARY = "validation";
   const NS = "http://www.w3.org/2000/svg";
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  // score-file folder names used in reports' p_better_than_<dir> -> leaderboard row names
-  const SCORE_DIRS = { smart_turn: "Smart Turn v3.2 (G1)", vad_silence: "VAD silence rule (R1)", k1: "Smart Turn K1 (K1)" };
-  const EXTRA = ["#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];  // slots 4-8, fixed order
 
-  // Color follows the entity (model), never its rank.
-  const colorCache = {};
-  function colorOf(row, idx) {
-    if (colorCache[row.name]) return colorCache[row.name];
-    const g = row.group;
-    let c;
-    if (g === "R" && !Object.values(colorCache).includes("--s-R")) c = "--s-R";
-    else if (g === "G" && !Object.values(colorCache).includes("--s-G")) c = "--s-G";
-    else if (g === "K" && !Object.values(colorCache).includes("--s-K")) c = "--s-K";
-    else c = EXTRA[Object.keys(colorCache).length % EXTRA.length];
-    colorCache[row.name] = c;
-    return c;
-  }
-  const paint = (c) => (c.startsWith("--") ? css(c) : c);
+  const KINDS = {
+    rule: { label: "규칙", cls: "k-rule" },
+    open: { label: "공개 모델", cls: "k-open" },
+    stt: { label: "상용 STT", cls: "k-stt" },
+    frontier: { label: "Frontier", cls: "k-frontier" },
+    finetune: { label: "미세조정", cls: "k-finetune" },
+  };
+  const MEASURED = { livekit: "LiveKit 공개", ours: "우리", harness: "평가기 계산" };
+  const TAGS = [
+    ["final_ending", "종결어미"], ["connective_ending", "연결어미"], ["filler", "필러"],
+    ["number_spelling", "숫자·철자"], ["other", "기타"],
+  ];
+  // curve: at most this many models at once (categorical slots 1-6 stay distinguishable)
+  const MAX_SERIES = 6;
+  const SLOTS = ["--c1", "--c2", "--c3", "--c4", "--c5", "--c6"];
+  const DEFAULT_CURVE = [/^vad_baseline/, /^smart_turn/, /^live_kit_turn_detector_adapter/, /^openai_realtime/, /^gemini_live/];
 
   const ms = (v) => (v == null ? "–" : Math.round(v * 1000) + "ms");
   const pct = (v) => (v == null ? "–" : (v * 100).toFixed(1) + "%");
@@ -36,6 +36,9 @@
     if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
     return e;
   };
+  const res = (row, set) => (row.results[set || PRIMARY] || null);
+  const metric = (row, set, k) => { const r = res(row, set); return r && r.metrics ? r.metrics[k] : null; };
+  const kindBadge = (kind) => { const k = KINDS[kind] || { label: kind, cls: "" }; return el("span", { class: "kind " + k.cls }, k.label); };
 
   // ---------------------------------------------------------------- tooltip
   const tip = document.getElementById("tooltip");
@@ -59,115 +62,132 @@
   // ---------------------------------------------------------------- leaderboard table
   let DATA = null;
   let sortKey = PRIMARY + ":lat@5%";
+  let byId = {};
 
-  function metric(row, ds, k) {
-    const r = row.results[ds];
-    return r && r.metrics ? r.metrics[k] : null;
+  function rankOrder() {
+    return DATA.rows.filter((r) => metric(r, PRIMARY, "lat@5%") != null)
+      .sort((a, b) => metric(a, PRIMARY, "lat@5%") - metric(b, PRIMARY, "lat@5%")).map((r) => r.run_id);
+  }
+
+  function withCi(value, ci, fmt) {
+    const td = el("td", { class: "num" });
+    td.appendChild(el("span", { class: "main" }, fmt(value)));
+    if (ci && ci[0] != null) {
+      const f = fmt === ms ? (v) => Math.round(v * 1000) : (v) => (v * 100).toFixed(1);
+      td.appendChild(el("span", { class: "ci" }, `[${f(ci[0])}, ${f(ci[1])}]`));
+    }
+    return td;
   }
 
   function renderTable() {
     const tbody = document.querySelector("#lb-table tbody");
     tbody.replaceChildren();
-    const [ds, k] = sortKey.split(":");
+    const [set, k] = sortKey.split(":");
+    const val = (r) => (k === "p90" ? (res(r, set) || {}).p90_latency : k === "turn" ? (res(r, set) || {}).turn_cutoff_rate : metric(r, set, k));
     const rows = DATA.rows.slice().sort((a, b) => {
-      const va = metric(a, ds, k), vb = metric(b, ds, k);
+      const va = val(a), vb = val(b);
       if (va == null) return 1;
       if (vb == null) return -1;
-      return va - vb;
+      return va - vb || a.name.localeCompare(b.name);
     });
-    // rank always by the primary metric
-    const rank = DATA.rows.slice().filter((r) => metric(r, PRIMARY, "lat@5%") != null)
-      .sort((a, b) => metric(a, PRIMARY, "lat@5%") - metric(b, PRIMARY, "lat@5%")).map((r) => r.name);
+    const rank = rankOrder();
     rows.forEach((row) => {
       const tr = el("tr");
-      const rk = rank.indexOf(row.name);
+      const rk = rank.indexOf(row.run_id);
       if (rk === 0) tr.className = "top";
-      const res = row.results[PRIMARY] || {};
+      const r = res(row) || {};
       const rankCell = el("td", { class: "num" }, rk >= 0 ? String(rk + 1) : "–");
       // paired bootstrap against the next-ranked model: below 95% -> "차이 불확실"
-      const nextName = rk >= 0 ? rank[rk + 1] : null;
-      const pb = res.p_better || {};
-      const key = Object.keys(pb).find((k) => SCORE_DIRS[k] === nextName);
-      if (key && pb[key]["lat@5%"] != null && pb[key]["lat@5%"] < 0.95) {
-        rankCell.appendChild(el("span", { class: "unsure", title: `다음 순위보다 나을 확률 ${(pb[key]["lat@5%"] * 100).toFixed(0)}%` }, "차이 불확실"));
+      const next = rk >= 0 ? rank[rk + 1] : null;
+      const p = next && r.p_better ? r.p_better[next] : null;
+      if (p != null && p < 0.95) {
+        rankCell.appendChild(el("span", { class: "unsure", title: `${byId[next].name}보다 Lat@5%가 짧을 확률 ${(p * 100).toFixed(0)}%` }, "차이 불확실"));
       }
       tr.appendChild(rankCell);
-      const name = el("td", { class: "model" });
-      const sw = el("span", { class: "swatch" });
-      sw.style.background = paint(colorOf(row));
-      name.append(sw, document.createTextNode(row.name.replace(/\s*\([RGK]\d*\)\s*$/, "")));
+      const name = el("td", { class: "model" }, row.name);
+      if (row.note) name.appendChild(el("span", { class: "sub" }, row.note));
       tr.appendChild(name);
-      const g = el("td");
-      const m = row.name.match(/\(([RGK]\d*)\)\s*$/);
-      if (m) g.appendChild(el("span", { class: "badge g-" + m[1][0] }, m[1]));
-      tr.appendChild(g);
-      const main = el("td", { class: "num" });
-      main.appendChild(el("span", { class: "main" }, ms(metric(row, PRIMARY, "lat@5%"))));
-      const ci = res.ci95 && res.ci95["lat@5%"];
-      if (ci && ci[0] != null) main.appendChild(el("span", { class: "ci" }, `[${Math.round(ci[0] * 1000)}, ${Math.round(ci[1] * 1000)}]`));
-      tr.appendChild(main);
+      const kt = el("td"); kt.appendChild(kindBadge(row.kind)); tr.appendChild(kt);
+      const ci = r.ci95 || {};
+      tr.appendChild(withCi(metric(row, PRIMARY, "lat@5%"), ci["lat@5%"], ms));
+      tr.appendChild(el("td", { class: "num" }, ms(metric(row, PRIMARY, "lat@2%"))));
       tr.appendChild(el("td", { class: "num" }, ms(metric(row, PRIMARY, "lat@10%"))));
       tr.appendChild(el("td", { class: "num" }, pct(metric(row, PRIMARY, "fcr@300ms"))));
       tr.appendChild(el("td", { class: "num" }, pct(metric(row, PRIMARY, "fcr@600ms"))));
-      const fx = res.fixed;
-      tr.appendChild(el("td", { class: "num" }, fx && fx.cutoff_rate != null ? `${ms(fx.mean_latency)} / ${pct(fx.cutoff_rate)}` : "–"));
-      tr.appendChild(el("td", { class: "num" }, ms(metric(row, "ext_dev", "lat@5%"))));
-      tr.appendChild(el("td", { class: "num" }, ms(metric(row, "synth_diag", "lat@5%"))));
-      tr.appendChild(el("td", { class: "num" }, res.rtf != null ? res.rtf.toFixed(2) : "–"));
+      tr.appendChild(el("td", { class: "num" }, ms(r.p90_latency)));
+      tr.appendChild(el("td", { class: "num" }, pct(r.turn_cutoff_rate)));
+      const t = res(row, "test");
+      tr.appendChild(t ? withCi(metric(row, "test", "lat@5%"), (t.ci95 || {})["lat@5%"], ms) : el("td", { class: "num muted" }, "준비 중"));
+      const m = el("td", { class: "measured" }, MEASURED[row.measured_by] || row.measured_by || "–");
+      if (row.measured_on) m.appendChild(el("span", { class: "sub" }, row.measured_on));
+      tr.appendChild(m);
       tbody.appendChild(tr);
     });
     document.querySelectorAll("#lb-table th.sortable").forEach((th) => {
       th.setAttribute("aria-sort", th.dataset.key === sortKey ? "ascending" : "none");
     });
-
-    // paired comparisons against the silence rule, when reports carry them
-    const foot = document.getElementById("lb-foot");
-    const notes = [];
-    DATA.rows.forEach((row) => {
-      const pb = (row.results[PRIMARY] || {}).p_better || {};
-      for (const other in pb) {
-        const p = pb[other] && pb[other]["lat@5%"];
-        if (p != null) notes.push(`${row.name.replace(/\s*\([RGK]\d*\)\s*$/, "")}이(가) ${({ vad_silence: "침묵 규칙", smart_turn: "Smart Turn v3.2" })[other] || other}보다 Lat@5%가 짧을 확률 ${(p * 100).toFixed(1)}%`);
-      }
-    });
-    foot.textContent = (notes.length ? "짝지은 bootstrap (Ext-test): " + notes.join(" · ") + " · " : "")
-      + (DATA.generated ? `갱신 ${DATA.generated}` : "");
+    const src = DATA.source || {};
+    const set0 = (DATA.sets || {})[PRIMARY] || {};
+    document.getElementById("lb-foot").textContent =
+      `Validation ${set0.n_turns}개 말차례 · 채점 hold ${set0.n_hold_spans}개 · bootstrap ${set0.n_boot}회 · ` +
+      `평가기 ${src.branch || ""}@${src.commit || "?"} · 갱신 ${DATA.generated}`;
   }
 
   document.querySelectorAll("#lb-table th.sortable").forEach((th) => {
-    th.addEventListener("click", () => { sortKey = th.dataset.key; renderTable(); });
-    th.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sortKey = th.dataset.key; renderTable(); }
-    });
+    const go = () => { sortKey = th.dataset.key; renderTable(); };
+    th.addEventListener("click", go);
+    th.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
   });
 
-  // ---------------------------------------------------------------- legend
-  function legend(id, rows, kind) {
-    const box = document.getElementById(id);
-    box.replaceChildren();
-    if (rows.length < 2) return;
-    rows.forEach((r) => {
-      const k = el("span", { class: "key" });
-      const s = el("span", { class: kind === "line" ? "line-key" : "rect-key" });
-      s.style.background = paint(colorOf(r));
-      k.append(s, document.createTextNode(r.name));
-      box.appendChild(k);
-    });
-  }
-
-  function simpleTable(id, head, body) {
-    const t = el("table");
+  function simpleTable(target, head, body, opts) {
+    const t = el("table", opts && opts.cls ? { class: opts.cls } : null);
     const tr = el("tr");
     head.forEach((h, i) => tr.appendChild(el("th", i ? { class: "num" } : null, h)));
     const thead = el("thead"); thead.appendChild(tr); t.appendChild(thead);
     const tb = el("tbody");
     body.forEach((row) => {
       const r = el("tr");
-      row.forEach((c, i) => r.appendChild(el("td", i ? { class: "num" } : null, c)));
+      row.forEach((c, i) => {
+        const td = el("td", i ? { class: "num" } : null);
+        if (c instanceof Node) td.appendChild(c); else td.textContent = c;
+        r.appendChild(td);
+      });
       tb.appendChild(r);
     });
     t.appendChild(tb);
-    document.getElementById(id).replaceChildren(t);
+    (typeof target === "string" ? document.getElementById(target) : target).replaceChildren(t);
+  }
+
+  // ---------------------------------------------------------------- 0/1 models: behaviour without policy search
+  function renderBinary() {
+    const rows = DATA.rows.filter((r) => res(r) && res(r).binary);
+    if (!rows.length) { document.getElementById("binary-table").textContent = "0/1 모델 결과가 없습니다."; return; }
+    const tail = rows[0].results[PRIMARY].binary.eot_tail_median_s;
+    simpleTable("binary-table", ["모델", "hold 끊음", "eot 응답 없음", "응답한 eot 평균 지연", "응답한 eot p90 지연"],
+      rows.map((r) => { const b = res(r).binary; return [r.name, pct(b.hold_cutoff_rate), pct(b.eot_no_response_rate), ms(b.eot_mean_latency_responded), ms(b.eot_p90_latency_responded)]; }));
+    document.getElementById("binary-note").textContent =
+      `eot 뒤에 남은 음성 길이의 중앙값은 ${tail != null ? tail.toFixed(2) : "?"}초입니다. 그보다 늦게 응답하는 모델은 "응답 없음"으로 잡히므로, 응답 없음 비율은 늦게 응답한다는 뜻이기도 합니다.`;
+  }
+
+  // ---------------------------------------------------------------- breakdowns at the Lat@5% policy
+  function renderBreakdowns() {
+    const rows = rankOrder().map((id) => byId[id]).filter((r) => res(r).pause_survival);
+    if (!rows.length) return;
+    const bins = rows[0].results[PRIMARY].pause_survival.filter((b) => b.n > 0);
+    simpleTable("pause-table", ["모델"].concat(bins.map((b) => `${b.bin.replace("s", "초")} (n=${b.n})`)),
+      rows.map((r) => [r.name].concat(bins.map((bin) => {
+        const b = res(r).pause_survival.find((q) => q.bin === bin.bin);
+        return b && b.survival != null ? pct(1 - b.survival) : "–";
+      }))));
+    const tagRows = rows.filter((r) => res(r).by_tag && res(r).by_tag.length);
+    if (!tagRows.length) { document.getElementById("tag-table").textContent = "쉼 유형 태그가 없습니다."; return; }
+    const ns = Object.fromEntries(tagRows[0].results[PRIMARY].by_tag.map((t) => [t.tag, t.n]));
+    const tags = TAGS.filter(([k]) => ns[k]);
+    simpleTable("tag-table", ["모델"].concat(tags.map(([k, l]) => `${l} (n=${ns[k]})`)),
+      tagRows.map((r) => [r.name].concat(tags.map(([k]) => {
+        const t = res(r).by_tag.find((q) => q.tag === k);
+        return t ? pct(t.cutoff_rate) : "–";
+      }))));
   }
 
   // ---------------------------------------------------------------- FCR-latency curve
@@ -177,61 +197,92 @@
     for (const [l, c] of pts) if (l <= x + 1e-9 && (best == null || c < best)) best = c;
     return best;
   }
+  const slotOf = {};  // run_id -> slot var; a model keeps its color while selected
+  function select(id, on) {
+    if (on) {
+      if (slotOf[id]) return true;
+      const used = new Set(Object.values(slotOf));
+      const free = SLOTS.find((s) => !used.has(s));
+      if (!free) return false;
+      slotOf[id] = free;
+    } else delete slotOf[id];
+    return true;
+  }
+
+  function renderChips() {
+    const box = document.getElementById("curve-chips");
+    box.replaceChildren();
+    rankOrder().map((id) => byId[id]).filter((r) => res(r).pareto && res(r).pareto.length).forEach((r) => {
+      const on = !!slotOf[r.run_id];
+      const b = el("button", { type: "button", class: "chip", "aria-pressed": String(on) });
+      const k = el("span", { class: "line-key" });
+      k.style.background = on ? css(slotOf[r.run_id]) : "transparent";
+      b.append(k, document.createTextNode(r.name));
+      b.addEventListener("click", () => {
+        if (!select(r.run_id, !on)) {
+          document.getElementById("curve-limit").textContent = `한 번에 ${MAX_SERIES}개까지 볼 수 있습니다. 다른 모델을 먼저 끄세요.`;
+          return;
+        }
+        document.getElementById("curve-limit").textContent = "";
+        renderChips(); renderCurve();
+      });
+      box.appendChild(b);
+    });
+  }
 
   function renderCurve() {
-    const rows = DATA.rows.filter((r) => r.results[PRIMARY] && r.results[PRIMARY].pareto && r.results[PRIMARY].pareto.length);
-    legend("curve-legend", rows, "line");
-    const W = 480, H = 300, m = { l: 44, r: 14, t: 12, b: 36 };
-    const X0 = 0.2, X1 = 2.0;  // seconds
+    const rows = rankOrder().map((id) => byId[id]).filter((r) => slotOf[r.run_id]);
+    const narrow = matchMedia("(max-width: 560px)").matches;  // labels are drawn ~2x larger there
+    const W = 720, H = narrow ? 420 : 340, m = { l: narrow ? 64 : 44, r: 16, t: 12, b: narrow ? 76 : 36 };
+    const X0 = 0.2, X1 = 2.0;
     const x = (v) => m.l + (Math.min(Math.max(v, X0), X1) - X0) / (X1 - X0) * (W - m.l - m.r);
-    const y = (v) => m.t + (1 - v) * (H - m.t - m.b);
+    const Y1 = 0.3;  // the comparison happens below a few percent; higher FCR is clipped (caption says so)
+    const y = (v) => m.t + (1 - v / Y1) * (H - m.t - m.b);
     const svg = sv("svg", { viewBox: `0 0 ${W} ${H}` });
+    const clip = sv("clipPath", { id: "plot-clip" });
+    clip.appendChild(sv("rect", { x: m.l - 2, y: m.t, width: W - m.l - m.r + 4, height: y(0) - m.t + 2 }));
+    svg.appendChild(clip);
     const grid = sv("g", { class: "grid" });
-    [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
+    [0, 0.1, 0.2, 0.3].forEach((v) => {
       grid.appendChild(sv("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }));
       const t = sv("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }); t.textContent = Math.round(v * 100) + "%";
       svg.appendChild(t);
     });
     svg.appendChild(grid);
-    [0.2, 0.6, 1.0, 1.4, 1.8].forEach((v) => {
-      const t = sv("text", { x: x(v), y: H - m.b + 16, "text-anchor": "middle" }); t.textContent = Math.round(v * 1000);
+    [0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0].forEach((v, i) => {
+      const t = sv("text", { x: x(v), y: H - m.b + (narrow ? 32 : 16), "text-anchor": i === 0 ? "start" : i === 9 ? "end" : "middle", class: i % 2 ? "minor" : "" });
+      t.textContent = Math.round(v * 1000);
       svg.appendChild(t);
     });
-    const xl = sv("text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle" }); xl.textContent = "평균 응답 지연 (ms)";
+    const xl = sv("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle" }); xl.textContent = "평균 응답 지연 (ms)";
     svg.appendChild(xl);
     svg.appendChild(sv("line", { class: "axis-line", x1: m.l, x2: W - m.r, y1: y(0), y2: y(0) }));
-    // 5% reference
     svg.appendChild(sv("line", { class: "ref-line", x1: m.l, x2: W - m.r, y1: y(0.05), y2: y(0.05) }));
-    const rl = sv("text", { x: W - m.r, y: y(0.05) - 4, "text-anchor": "end" }); rl.textContent = "FCR 5%";
+    const rl = sv("text", { x: W - m.r, y: y(0.05) - 4, "text-anchor": "end" }); rl.textContent = "끊음 5%";
     svg.appendChild(rl);
 
+    const xs = [];
+    for (let v = X0; v <= X1 + 1e-9; v += 0.005) xs.push(+v.toFixed(3));
     const series = rows.map((r) => {
-      const pts = r.results[PRIMARY].pareto.slice().sort((a, b) => a[0] - b[0]);
+      const pts = res(r).pareto;
       let d = "", prev = null;
-      const xs = [];
-      for (let v = X0; v <= X1 + 1e-9; v += 0.01) xs.push(+v.toFixed(2));
       xs.forEach((v) => {
         const c = stepAt(pts, v);
         if (c == null) return;
         if (prev == null) d += `M${x(v)},${y(c)}`;
-        else d += `L${x(v)},${y(prev)}L${x(v)},${y(c)}`;
+        else if (c !== prev) d += `L${x(v)},${y(prev)}L${x(v)},${y(c)}`;
         prev = c;
       });
-      const color = paint(colorOf(r));
-      svg.appendChild(sv("path", { class: "series-line", d, stroke: color }));
+      if (prev != null) d += `L${x(X1)},${y(prev)}`;
+      const color = css(slotOf[r.run_id]);
+      svg.appendChild(sv("path", { class: "series-line", d, stroke: color, "clip-path": "url(#plot-clip)" }));
       return { row: r, pts, color };
     });
-    // direct labels at 300 ms, only where they don't collide
-    const placed = [];
+    // mark each curve's Lat@5% point: the first frontier point with FCR <= 5%
     series.forEach((s) => {
-      const c = stepAt(s.pts, 0.3);
-      if (c == null) return;
-      const yy = y(c);
-      if (placed.some((p) => Math.abs(p - yy) < 14)) return;
-      placed.push(yy);
-      const t = sv("text", { class: "direct-label", x: x(0.3) + 6, y: yy - 6 });
-      t.textContent = s.row.name.replace(/\s*\([RGK]\d*\)\s*$/, "");
-      svg.appendChild(t);
+      const first = s.pts.find(([, c]) => c <= 0.05);
+      if (!first || first[0] > X1) return;
+      svg.appendChild(sv("circle", { class: "dot", cx: x(first[0]), cy: y(first[1]), r: 4, fill: s.color }));
     });
 
     const cross = sv("line", { class: "crosshair", y1: m.t, y2: y(0), visibility: "hidden" });
@@ -248,77 +299,23 @@
       const rowsT = [];
       series.forEach((s, i) => {
         const c = stepAt(s.pts, v);
-        if (c == null) { dots[i].setAttribute("visibility", "hidden"); return; }
+        if (c == null) { dots[i].setAttribute("visibility", "hidden"); rowsT.push({ color: s.color, value: "도달 못 함", name: s.row.name }); return; }
         dots[i].setAttribute("cx", x(v)); dots[i].setAttribute("cy", y(c)); dots[i].setAttribute("visibility", "visible");
         rowsT.push({ color: s.color, value: pct(c), name: s.row.name });
       });
-      showTip(clientX, clientY, `평균 지연 ≤ ${Math.round(v * 1000)}ms일 때 최저 FCR`, rowsT);
+      rowsT.sort((a, b) => (parseFloat(a.value) || 999) - (parseFloat(b.value) || 999));
+      showTip(clientX, clientY, `평균 지연 ≤ ${Math.round(v * 1000)}ms에서 가장 낮은 끊음 비율`, rowsT);
     };
     hit.addEventListener("pointermove", (e) => move(e.clientX, e.clientY));
     hit.addEventListener("pointerleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); dots.forEach((d) => d.setAttribute("visibility", "hidden")); });
-    hit.addEventListener("focus", () => { const b = svg.getBoundingClientRect(); move(b.left + b.width * 0.3, b.top + 20); });
+    hit.addEventListener("focus", () => { const b = svg.getBoundingClientRect(); move(b.left + b.width * 0.35, b.top + 20); });
     hit.addEventListener("blur", () => hit.dispatchEvent(new Event("pointerleave")));
     document.getElementById("curve-chart").replaceChildren(svg);
 
     const budgets = [0.3, 0.5, 0.6, 0.8, 1.0, 1.5];
+    const all = rankOrder().map((id) => byId[id]).filter((r) => res(r).pareto && res(r).pareto.length);
     simpleTable("curve-table", ["모델"].concat(budgets.map((b) => `≤${b * 1000}ms`)),
-      series.map((s) => [s.row.name].concat(budgets.map((b) => pct(stepAt(s.pts, b))))));
-  }
-
-  // ---------------------------------------------------------------- pause survival (Synth-Diag)
-  function renderSurvival() {
-    const rows = DATA.rows.filter((r) => r.results.synth_diag && r.results.synth_diag.analysis && r.results.synth_diag.analysis.pause_survival);
-    legend("surv-legend", rows, "rect");
-    const box = document.getElementById("surv-chart");
-    if (!rows.length) { box.textContent = "아직 결과가 없습니다."; return; }
-    const bins = rows[0].results.synth_diag.analysis.pause_survival.filter((b) => b.n > 0).map((b) => b.bin);
-    const W = 480, H = 300, m = { l: 44, r: 10, t: 12, b: 36 };
-    const y = (v) => m.t + (1 - v) * (H - m.t - m.b);
-    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}` });
-    const grid = sv("g", { class: "grid" });
-    [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
-      grid.appendChild(sv("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }));
-      const t = sv("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end" }); t.textContent = Math.round(v * 100) + "%";
-      svg.appendChild(t);
-    });
-    svg.appendChild(grid);
-    const band = (W - m.l - m.r) / bins.length;
-    const bw = Math.min(24, (band * 0.7 - 2 * (rows.length - 1)) / rows.length);
-    const groupW = rows.length * bw + (rows.length - 1) * 2;
-    bins.forEach((bin, i) => {
-      const cx = m.l + band * (i + 0.5);
-      const t = sv("text", { x: cx, y: H - m.b + 16, "text-anchor": "middle" }); t.textContent = bin.replace("s", "초");
-      svg.appendChild(t);
-      rows.forEach((r, j) => {
-        const b = r.results.synth_diag.analysis.pause_survival.find((q) => q.bin === bin);
-        if (!b || b.survival == null) return;
-        const x0 = cx - groupW / 2 + j * (bw + 2);
-        const top = y(b.survival), base = y(0), h = Math.max(0, base - top);
-        const rr = Math.min(4, h);
-        const d = `M${x0},${base}V${top + rr}Q${x0},${top} ${x0 + rr},${top}H${x0 + bw - rr}Q${x0 + bw},${top} ${x0 + bw},${top + rr}V${base}Z`;
-        const color = paint(colorOf(r));
-        const p = sv("path", { class: "bar", d, fill: color, tabindex: 0 });
-        const hitR = sv("rect", { x: x0 - 1, y: m.t, width: bw + 2, height: base - m.t, fill: "transparent" });
-        const show = (cx2, cy2) => showTip(cx2, cy2, `멈춤 ${bin.replace("s", "초")} (n=${b.n})`,
-          [{ color, value: pct(b.survival), name: r.name }]);
-        [p, hitR].forEach((n) => {
-          n.addEventListener("pointermove", (e) => show(e.clientX, e.clientY));
-          n.addEventListener("pointerleave", hideTip);
-        });
-        p.addEventListener("focus", () => { const bb = p.getBoundingClientRect(); show(bb.left, bb.top); });
-        p.addEventListener("blur", hideTip);
-        svg.appendChild(hitR);
-        svg.appendChild(p);
-      });
-    });
-    svg.appendChild(sv("line", { class: "axis-line", x1: m.l, x2: W - m.r, y1: y(0), y2: y(0) }));
-    const xl = sv("text", { x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle" }); xl.textContent = "넣은 쉼의 길이";
-    svg.appendChild(xl);
-    box.replaceChildren(svg);
-    simpleTable("surv-table", ["모델"].concat(bins), rows.map((r) => [r.name].concat(bins.map((bin) => {
-      const b = r.results.synth_diag.analysis.pause_survival.find((q) => q.bin === bin);
-      return b ? `${pct(b.survival)} (n=${b.n})` : "–";
-    }))));
+      all.map((r) => [r.name].concat(budgets.map((b) => pct(stepAt(res(r).pareto, b))))));
   }
 
   // ---------------------------------------------------------------- listening quiz
@@ -338,23 +335,20 @@
       const play = el("button", { class: "play", type: "button" }, "▶ 듣기");
       const prog = el("div", { class: "progress" }); const bar = el("div"); prog.appendChild(bar);
       const answers = el("div", { class: "answers" });
-      const bHold = el("button", { type: "button", disabled: "" }, "이어 말한다 (HOLD)");
-      const bEnd = el("button", { type: "button", disabled: "" }, "끝났다 (END)");
+      const bHold = el("button", { type: "button", disabled: "" }, "이어 말한다 (hold)");
+      const bEnd = el("button", { type: "button", disabled: "" }, "끝났다 (eot)");
       answers.append(bHold, bEnd);
       const reveal = el("div", { class: "reveal" });
-      let stopAt = it.stop_at, done = false;
+      let done = false;
       audio.addEventListener("timeupdate", () => {
         bar.style.width = Math.min(100, audio.currentTime / it.duration * 100) + "%";
-        if (!done && audio.currentTime >= stopAt) {
+        if (!done && audio.currentTime >= it.stop_at) {
           audio.pause();
           bHold.disabled = false; bEnd.disabled = false;
           play.textContent = "↺ 다시 듣기";
         }
       });
-      play.addEventListener("click", () => {
-        if (!done) audio.currentTime = 0;
-        audio.play();
-      });
+      play.addEventListener("click", () => { if (!done) audio.currentTime = 0; audio.play(); });
       const answer = (guess) => {
         if (done) return;
         done = true;
@@ -386,13 +380,14 @@
   // ---------------------------------------------------------------- boot
   fetch("leaderboard.json", { cache: "no-cache" }).then((r) => r.json()).then((d) => {
     DATA = d;
-    // fix colors in a stable order (by name), independent of sorting and filtering
-    d.rows.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((r) => colorOf(r));
-    renderTable(); renderCurve(); renderSurvival();
+    byId = Object.fromEntries(d.rows.map((r) => [r.run_id, r]));
+    rankOrder().forEach((id) => { if (DEFAULT_CURVE.some((re) => re.test(id))) select(id, true); });
+    renderTable(); renderBinary(); renderBreakdowns(); renderChips(); renderCurve();
     rescroll();
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderTable(); renderCurve(); renderSurvival(); });
-  }).catch(() => {
-    document.querySelector("#lb-table tbody").innerHTML = '<tr><td colspan="11">leaderboard.json을 불러오지 못했습니다. 로컬에서는 <code>python -m http.server --directory site</code>로 여세요.</td></tr>';
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderChips(); renderCurve(); });
+  }).catch((e) => {
+    console.error(e);
+    document.querySelector("#lb-table tbody").innerHTML = '<tr><td colspan="12">leaderboard.json을 불러오지 못했습니다. 로컬에서는 <code>python -m http.server --directory site</code>로 여세요.</td></tr>';
   });
   fetch("listen.json", { cache: "no-cache" }).then((r) => r.json()).then((items) => { renderQuiz(items); rescroll(); }).catch(() => {
     document.getElementById("quiz").textContent = "들어 보기 자료(listen.json)가 아직 없습니다.";

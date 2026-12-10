@@ -16,6 +16,8 @@
   --synth: #6a4ce2;
   --synth-bg: #efebfd;
   --good: #006c10;
+  /* categorical slots 1-6 (dataviz reference palette, adjacent-pair validated) */
+  --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; --c6: #008a17;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -36,6 +38,7 @@
     --synth: #9887ef;
     --synth-bg: #241f3d;
     --good: #53c556;
+    --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23;
   }
 }
 
@@ -186,3 +189,30 @@ nav::-webkit-scrollbar { display: none; }
   section { padding: 34px 14px 6px; }
 }
 .unsure { display: block; font-size: 11px; color: var(--text-2); white-space: nowrap; margin-top: 2px; }
+
+/* v4: model kinds, curve chips, breakdown tables */
+.kind { display: inline-block; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 600; line-height: 20px; white-space: nowrap; color: var(--text); background: var(--code-bg); }
+.k-open { background: var(--badge-G); } .k-rule { background: var(--badge-R); } .k-finetune { background: var(--badge-K); }
+.k-frontier { background: var(--synth-bg); } .k-stt { background: var(--code-bg); }
+.tag-plan { display: inline-block; font-size: 11px; font-weight: 600; color: var(--text-2); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; line-height: 17px; vertical-align: 1px; }
+.lb .sub, .lb .measured .sub { display: block; color: var(--text-2); font-size: 12px; font-weight: 400; white-space: normal; max-width: 260px; }
+.lb td.model { white-space: normal; min-width: 170px; }
+.th-sub { font-weight: 400; font-size: 11px; }
+.muted { color: var(--text-2); }
+.chart-card.wide { margin-top: 22px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 2px; }
+.chip { font: inherit; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--page); color: var(--text-2); cursor: pointer; }
+.chip[aria-pressed="true"] { color: var(--text); border-color: var(--axis); background: var(--surface); }
+.chip .line-key { width: 16px; height: 2px; border-radius: 1px; border: 1px dashed var(--axis); }
+.chip[aria-pressed="true"] .line-key { border: none; }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.limit { color: var(--text-2); font-size: 13px; min-height: 1.2em; margin: 2px 0; }
+.table-scroll.inner { margin-top: 10px; border: none; }
+.table-scroll.inner table { font-size: 13px; }
+.cards { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.chart-grid.stack { grid-template-columns: 1fr; }
+.table-scroll.inner td:first-child { white-space: nowrap; font-weight: 600; }
+@media (max-width: 560px) {
+  #curve-chart text { font-size: 26px; }
+  #curve-chart text.minor { display: none; }
+}
