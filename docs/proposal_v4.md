@@ -160,6 +160,7 @@
 | 2026-12-11 | 미세조정 = Smart Turn v3.2 |
 | 2026-12-11 | 직접 돌리는 frontier = Gemini Live |
 | 2026-12-11 | 사람 녹음·라벨 Test = 향후 과제 |
+| 2026-12-11 | 학습 음성 TTS = Qwen3-TTS 기본 모델(Apache-2.0, 참고 음성으로 목소리 복제), 대본 LLM = Gemini API |
 | 2026-12-11 | 학습 대본 비율 = 종결형 뒤 이어 말하기 40%, 숫자·철자 25%, 짧은 마무리 eot 20%, 연결어미·필러 15% (`failure_analysis_v4.md`) |
 
-**기본값으로 둔 것(바꿀 수 있음):** 씨앗 텍스트 KLUE-WoS, Test 약 400개, 상용 모델 Validation 결과는 LiveKit 측정 재사용, 대본 LLM과 TTS 엔진은 라이선스 확인 뒤 결정, 새 마감일 미정.
+**기본값으로 둔 것(바꿀 수 있음):** 씨앗 텍스트 KLUE-WoS, Test 약 400개, 상용 모델 Validation 결과는 LiveKit 측정 재사용, 새 마감일 미정.
