@@ -32,7 +32,7 @@
       이 리더보드는 <a href="https://github.com/livekit/eot-bench">LiveKit eot-bench</a>와 같은 방법으로, 한국어 음성에서 <strong>멈춤(hold)은 기다리고 말차례 종료(eot)는 빨리 알아차리는지</strong>를 공개 모델, 상용 STT, frontier 음성 에이전트까지 같은 조건에서 비교합니다.</p>
     <div class="hero-facts">
       <div class="fact"><span class="fact-label">주 순위</span><span class="fact-value">Validation Lat@5%</span><span class="fact-note">hold를 끊는 비율 5% 이하에서 가장 짧은 평균 응답 지연</span></div>
-      <div class="fact"><span class="fact-label">평가 세트</span><span class="fact-value">377 + Test 준비 중</span><span class="fact-note">eot-bench 한국어 전체 · 공개 음성을 AI로 가공한 Test</span></div>
+      <div class="fact"><span class="fact-label">평가 세트</span><span class="fact-value">377 + 400</span><span class="fact-note">eot-bench 한국어 전체 · 공개 음성을 AI로 가공한 Test</span></div>
       <div class="fact"><span class="fact-label">평가기</span><span class="fact-value">eot-bench fork</span><span class="fact-note">점수 계산은 원본 그대로, 신뢰구간·한국어 분석만 추가</span></div>
     </div>
   </section>
@@ -41,6 +41,9 @@
     <h2>리더보드</h2>
     <p class="section-note">순위는 <strong>Validation(eot-bench 한국어 377개)의 Lat@5%</strong>로 매깁니다(낮을수록 좋음). 괄호 안은 말차례 단위 bootstrap 95% 신뢰구간이고,
       바로 아래 순위와 짝지은 비교에서 앞설 확률이 95% 미만이면 "차이 불확실"로 표시합니다. 열 제목을 누르면 그 열로 정렬합니다.</p>
+    <p class="section-note"><strong>Test 결과 요약:</strong> 유튜브 일상 대화로 만든 Test에서는 직접 돌린 모든 모델이 침묵 규칙(VAD 기준선)과 거의 차이가 없습니다
+      (Lat@5% 2.1~2.5초, AUC 0.57~0.59, Validation의 Smart Turn은 0.84). 일상 대화에서는 완결된 문장 뒤에 잠깐 쉬고 이어 말하는 경우가 많아,
+      그런 쉼이 말차례 끝과 구분되지 않습니다. 배경음이 조용한 말차례나 앞뒤 목소리가 확실히 다른 말차례만 골라도 결과는 같았습니다.</p>
     <div class="table-scroll">
       <table class="lb" id="lb-table">
         <thead>
@@ -146,8 +149,8 @@
         <thead><tr><th>세트</th><th>출처</th><th class="num">말차례</th><th>정답</th><th>용도</th></tr></thead>
         <tbody>
           <tr><td><strong>Validation</strong></td><td>LiveKit <a href="https://huggingface.co/datasets/livekit/eot-bench-data">eot-bench-data</a> <code>ko</code> 전체 (실제 상담 통화)</td><td class="num">377</td><td>원 제작자 라벨</td><td><strong>주 순위</strong>, 미세조정 체크포인트 선택</td></tr>
-          <tr><td>Test <span class="tag-plan">준비 중</span></td><td>Emilia-YODAS · YODAS2 한국어 공개 음성을 화자 분리·음성인식·AI 판정으로 가공</td><td class="num">약 400</td><td>AI 라벨</td><td>미세조정 효과 판단</td></tr>
-          <tr><td>Train <span class="tag-plan">준비 중</span></td><td>공개 대화 텍스트(KLUE-WoS) → LLM 대본 → 한국어 TTS 합성</td><td class="num">—</td><td>만든 방법이 곧 정답</td><td>Smart Turn v3.2 미세조정</td></tr>
+          <tr><td>Test</td><td><a href="https://huggingface.co/datasets/gimghoon/ko-eot-bench-test">YODAS2 한국어 유튜브 대화</a> 82개 영상을 화자 분리·음성인식·Gemini 판정으로 가공 (사람 확인 없음)</td><td class="num">400</td><td>AI 라벨</td><td>미세조정 효과 판단 · 직접 돌린 모델만</td></tr>
+          <tr><td>Train</td><td>공개 대화 텍스트(KLUE-WoS) → Gemini 대본 1,465개 → Qwen3-TTS 목소리 복제 합성 (음성은 비공개)</td><td class="num">2,268</td><td>만든 방법이 곧 정답</td><td>Smart Turn v3.2 미세조정</td></tr>
         </tbody>
       </table>
     </div>
@@ -206,8 +209,10 @@
         <p>OpenAI GPT Realtime 2(LiveKit 측정)와 Gemini Live(우리 측정). 턴 음성을 실제 속도로 흘려보내고, 서버 VAD가 "말이 끝났다"고 본 음성 위치를 응답 시점으로 씁니다.</p>
       </article>
       <article class="card">
-        <h3><span class="kind k-finetune">미세조정</span> Smart Turn 한국어 <span class="tag-plan">예정</span></h3>
-        <p>Smart Turn v3.2를 LLM 대본 + TTS 합성 데이터로 미세조정합니다. 원래 모델보다 Test Lat@5%가 짧고, 짝지은 bootstrap에서 앞설 확률이 95% 이상일 때만 개선으로 봅니다.</p>
+        <h3><span class="kind k-finetune">미세조정</span> <a href="https://huggingface.co/gimghoon/smart-turn-ko-v4">Smart Turn KO v4</a></h3>
+        <p>Smart Turn v3.2를 LLM 대본 + TTS 합성 데이터로 미세조정했습니다. 원래 모델보다 Test Lat@5%가 짧고, 짝지은 bootstrap에서 앞설 확률이 95% 이상일 때만 개선으로 봅니다.</p>
+        <p><strong>결과:</strong> Validation Lat@5% 734 → 691 ms(앞설 확률 96.9%, 이 세트로 체크포인트를 골라 낙관적), Test 2,356 → 2,170 ms(앞설 확률 75.9%).
+          <strong>미리 정한 기준(Test 95%)에 못 미쳐 개선으로 보지 않습니다.</strong></p>
       </article>
     </div>
   </section>

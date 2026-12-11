@@ -11,7 +11,7 @@ Reads, for each evaluation set, a span-set directory written by the fork
 
     python tools/build_site_data.py \
         --validation ../eot-bench/output/livekit__eot-bench-data__validation__min_silence_100ms/ko \
-        [--test <span set dir of the Emilia-YODAS Test, once built>] \
+        [--test <span set dir of the YODAS2 Test: output/gimghoon__ko-eot-bench-test__test__min_silence_100ms/ko>] \
         --out site/leaderboard.json
 
 Needs pandas + pyarrow (the fork's .venv has both).
@@ -40,6 +40,7 @@ HEADLINE = {
 KNOWN = [
     ("vad_baseline", "rule", "harness"),
     ("live_kit_turn_detector", "open", "livekit"),
+    ("smart_turn_ko", "finetune", "ours"),  # before "smart_turn": prefixes match in order
     ("smart_turn", "open", "livekit"),
     ("ultra_vad", "open", "livekit"),
     ("vap_", "open", "livekit"),
@@ -55,6 +56,7 @@ NOTES = {
     "openai_realtime": "semantic VAD의 말 끝 이벤트 시각, 0/1",
     "soniox": "말차례 종료 토큰 시각, 0/1",
     "vad_baseline": "침묵이 d초 이어지면 응답",
+    "smart_turn_ko": "Validation으로 체크포인트를 골라 Validation 점수는 낙관적 — Test로 비교",
 }
 
 
@@ -196,8 +198,10 @@ def markdown_table(data: dict) -> str:
     def pc(v):
         return "–" if v is None else f"{v * 100:.1f}"
 
-    rows = sorted(data["rows"], key=lambda r: (r["results"]["validation"]["metrics"]["lat@5%"] is None,
-                                               r["results"]["validation"]["metrics"]["lat@5%"] or 0))
+    def v5(r):
+        return ((r["results"].get("validation") or {}).get("metrics") or {}).get("lat@5%")
+
+    rows = sorted(data["rows"], key=lambda r: (v5(r) is None, v5(r) or 0))
     has_test = "test" in data["sets"]
     head = ["#", "모델", "종류", "Lat@5% (ms)", "95% CI", "Lat@10% (ms)", "끊음@600ms (%)", "p90 지연 (ms)", "말차례 끊음 (%)"]
     head += ["Test Lat@5% (ms)"] if has_test else []

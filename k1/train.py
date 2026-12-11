@@ -15,6 +15,14 @@ alone made Ext-dev worse (731 -> 805-819 ms Lat@5% at lr 2e-5): the model forget
 the real-speech cues it already had. The teacher keeps it close to G1 while the
 synthetic labels push it to wait through long pauses.
 
+v4 (docs/proposal_v4.md): eot-bench scores Smart Turn once per pause, 0.2 s into
+it (score_point). `--taus 0.1,0.2,0.3` trains on that point only and
+`--select-mode score_point` picks the checkpoint with eot-bench's own policy sweep
+(threshold x action delay x timeout, holds 0.2-5 s) on Validation (all 377 turns):
+
+    python -m k1.train --train <drive>/train_tts/turns.jsonl --split train --scripts data/train_tts/scripts.jsonl \
+        --select data/ext_ko/annotations.jsonl --select-mode score_point --taus 0.1,0.2,0.3 --distill 0.5 --out runs/v4
+
 Model selection (docs/proposal_v3.md): every --eval-every epochs the model is
 run on Ext-dev through the real evaluator metrics; the checkpoint with the best
 Ext-dev Lat@5% (then Lat@10%) is kept and exported to ONNX. Train-auto dev loss
@@ -63,7 +71,8 @@ def window(audio: np.ndarray, t: float) -> np.ndarray:
 
 
 # ---------------------------------------------------------------- training data
-def load_train_spans(paths: list[Path], kinds: set[str] | None, frac: float, seed: int):
+def load_train_spans(paths: list[Path], kinds: set[str] | None, frac: float, seed: int,
+                     split: str | None = None, script_ids: set[str] | None = None):
     """-> list of (audio_path, span_start, span_dur, label) and per-turn info."""
     rows = []
     for p in paths:
@@ -74,6 +83,10 @@ def load_train_spans(paths: list[Path], kinds: set[str] | None, frac: float, see
                 rows.append(r)
     if kinds:
         rows = [r for r in rows if r.get("kind") in kinds]
+    if split:
+        rows = [r for r in rows if r.get("split", "train") == split]
+    if script_ids is not None:  # scripts removed from scripts.jsonl after synthesis are dropped here
+        rows = [r for r in rows if r.get("script_id", r.get("id")) in script_ids]
     rng = random.Random(seed)
     rng.shuffle(rows)
     rows = rows[: max(1, int(round(len(rows) * frac)))]
@@ -89,13 +102,16 @@ def load_train_spans(paths: list[Path], kinds: set[str] | None, frac: float, see
 class SpanQueries(Dataset):
     """One item = one (span, tau) query; resample() draws new taus each epoch."""
 
-    def __init__(self, spans, k: int, seed: int):
-        self.spans, self.k, self.rng = spans, k, np.random.default_rng(seed)
+    def __init__(self, spans, k: int, seed: int, taus: list[float] | None = None):
+        self.spans, self.k, self.rng, self.taus = spans, k, np.random.default_rng(seed), taus
         self.items: list[tuple[int, float]] = []
         self.resample()
 
     def resample(self):
         items = []
+        if self.taus:  # fixed query points (v4: around eot-bench's 0.2 s score point)
+            self.items = [(i, t) for i, (_, _, dur, _) in enumerate(self.spans) for t in self.taus if t <= dur + 1e-9]
+            return
         for i, (_, _, dur, _) in enumerate(self.spans):
             n = int(np.floor(min(dur, MAX_QUERY_S) / STEP + 1e-9)) + 1
             for j in self.rng.choice(n, size=min(self.k, n), replace=False):
@@ -164,6 +180,64 @@ class ExtEval:
         return rep, sc
 
 
+class PointEval:
+    """eot-bench scoring for score_point models: one score per span at `point` s into the silence,
+    holds limited to 0.2-5 s, policy grid as eot_harness.metrics defaults (score_point mode)."""
+
+    THRESHOLDS = np.round(np.arange(0.0, 1.01, 0.01), 2)
+    DELAYS = np.round(np.arange(0.2, 1.01, 0.1), 2)
+    TIMEOUTS = np.round(np.arange(1.0, 3.51, 0.5), 2)
+
+    def __init__(self, annotations: Path, audio_dir: Path, point: float = 0.2, batch: int = 64):
+        self.turns = load_turns(annotations, audio_dir)
+        self.point, self.batch = point, batch
+        self.items = []  # (audio_idx, t, label, dur)
+        self.audio = []
+        for k, turn in enumerate(self.turns):
+            self.audio.append(load_audio_16k(turn.audio_path))
+            for sp in turn.spans:
+                dur = sp.end - sp.start
+                if sp.label == "hold" and not (0.2 - 1e-6 <= dur <= 5.0 + 1e-6):
+                    continue
+                self.items.append((k, sp.start + point, sp.label, dur))
+        n_h = sum(i[2] == "hold" for i in self.items)
+        print(f"eval set {annotations}: {len(self.turns)} turns, {n_h} hold / {len(self.items) - n_h} eot spans scored at {point}s")
+
+    @torch.no_grad()
+    def evaluate(self, model, device) -> tuple[dict, dict]:
+        model.eval()
+        p = np.zeros(len(self.items), dtype=np.float32)
+        for b0 in range(0, len(self.items), self.batch):
+            chunk = self.items[b0:b0 + self.batch]
+            xs = np.stack([window(self.audio[k], t) for k, t, _, _ in chunk])
+            p[b0:b0 + len(chunk)] = torch.sigmoid(model(features(xs).to(device))).float().cpu().numpy()
+        lab = np.array([i[2] for i in self.items])
+        dur = np.array([i[3] for i in self.items])
+        ph, pe, hd = p[lab == "hold"], p[lab == "eot"], dur[lab == "hold"]
+        rows = []
+        for th in self.THRESHOLDS:
+            hf, ef = ph > th, pe > th
+            for d in self.DELAYS:
+                fire = max(d, self.point)
+                for T in self.TIMEOUTS:
+                    if T + 1e-9 < d:
+                        continue
+                    cut = (hd > T + 1e-9) | (hf & (hd > fire + 1e-9))
+                    det = ef & (fire <= T + 1e-9)
+                    rows.append((float(cut.mean()), float(np.where(det, fire, T).mean()), float(th), float(d), float(T)))
+        rows.sort(key=lambda r: (r[1], r[0], r[4], r[3], r[2]))
+        m, pol = {}, {}
+        for b in (0.02, 0.05, 0.10):
+            ok = [r for r in rows if r[0] <= b + 1e-9]
+            key = f"lat@{int(b * 100)}%"
+            m[key] = round(ok[0][1], 4) if ok else None
+            pol[key] = {"cutoff": ok[0][0], "threshold": ok[0][2], "delay": ok[0][3], "timeout": ok[0][4]} if ok else None
+        auc = float((ph[:, None] < pe[None, :]).mean() + 0.5 * (ph[:, None] == pe[None, :]).mean())
+        m["auc"] = round(auc, 4)
+        m["fcr@300ms"] = m["fcr@600ms"] = float("nan")  # not defined for score_point selection
+        return {"metrics": m, "policies": pol}, {"p": p.tolist()}
+
+
 def export_onnx(model: SmartTurnV3, path: Path):
     class Wrap(torch.nn.Module):
         def __init__(self, inner):
@@ -199,6 +273,10 @@ def main() -> None:
     ap.add_argument("--base", default="smart-turn-v3.2-gpu.onnx", help="fp32 ONNX weights to start from")
     ap.add_argument("--device", default=None)
     ap.add_argument("--distill", type=float, default=0.0, help="weight of the frozen G1 teacher in the target (0-1)")
+    ap.add_argument("--taus", help="fixed query offsets into each pause, e.g. 0.1,0.2,0.3 (default: random on the 0.1 s grid)")
+    ap.add_argument("--select-mode", choices=["span", "score_point"], default="span")
+    ap.add_argument("--split", help="use only training rows with this split value (e.g. train)")
+    ap.add_argument("--scripts", type=Path, help="keep only rows whose script_id is in this scripts.jsonl")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
@@ -217,10 +295,14 @@ def main() -> None:
             p_.requires_grad_(False)
 
     kinds = set(args.kinds.split(",")) if args.kinds else None
-    rows, spans = load_train_spans(args.train, kinds, args.frac, args.seed)
+    script_ids = None
+    if args.scripts:
+        script_ids = {json.loads(l)["script_id"] for l in open(args.scripts, encoding="utf-8") if l.strip()}
+    rows, spans = load_train_spans(args.train, kinds, args.frac, args.seed, args.split, script_ids)
     n_pos = sum(s[3] for s in spans)
     print(f"train: {len(rows)} turns, {len(spans)} spans ({n_pos} eot / {len(spans) - n_pos} hold), device {device}")
-    ds = SpanQueries(spans, args.queries_per_span, args.seed)
+    taus = [float(t) for t in args.taus.split(",")] if args.taus else None
+    ds = SpanQueries(spans, args.queries_per_span, args.seed, taus)
     dl_kw = dict(batch_size=args.batch, shuffle=True, collate_fn=collate, num_workers=args.workers,
                  drop_last=True, persistent_workers=False)
     steps_per_epoch = len(ds) // args.batch
@@ -229,15 +311,15 @@ def main() -> None:
                for e in range(args.epochs) for i in range(1, args.evals_per_epoch + 1)}
 
     # class balance over queries: eot spans contribute as many queries as holds of similar length
-    pos_q = sum(min(args.queries_per_span, int(min(s[2], MAX_QUERY_S) / STEP) + 1) for s in spans if s[3])
-    neg_q = sum(min(args.queries_per_span, int(min(s[2], MAX_QUERY_S) / STEP) + 1) for s in spans if not s[3])
+    pos_q = sum(1 for i, _ in ds.items if spans[i][3])
+    neg_q = len(ds.items) - pos_q
     loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=torch.tensor(neg_q / max(pos_q, 1), device=device))
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
     warm = max(1, int(total * args.warmup))
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / max(1, total - warm))))
 
-    ext = ExtEval(args.select, args.select_audio)
+    ext = PointEval(args.select, args.select_audio) if args.select_mode == "score_point" else ExtEval(args.select, args.select_audio)
     log = open(args.out / "log.jsonl", "w", encoding="utf-8")
 
     def do_eval(step, epoch):
@@ -247,7 +329,7 @@ def main() -> None:
         log.write(json.dumps(rec) + "\n")
         log.flush()
         print(f"  [eval step {step}] Ext-dev Lat@5% {m['lat@5%']}  Lat@10% {m['lat@10%']}  "
-              f"FCR@300 {m['fcr@300ms']:.3f}  FCR@600 {m['fcr@600ms']:.3f}", flush=True)
+              f"FCR@300 {m['fcr@300ms']:.3f}  FCR@600 {m['fcr@600ms']:.3f}  AUC {m.get('auc')}", flush=True)
         return rec, sc
 
     best, _ = do_eval(0, 0.0)  # = the untouched G1 model (fp32)

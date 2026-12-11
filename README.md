@@ -6,9 +6,10 @@
 - 리더보드 사이트: <https://gimghoon.github.io/speech_leaderboard/>
 - Synth-Diag 데이터셋: [gimghoon/ko-eot-synth-diag](https://huggingface.co/datasets/gimghoon/ko-eot-synth-diag) (합성, CC BY 4.0, 카드: [docs/synth_diag_card.md](docs/synth_diag_card.md))
 - 재현 노트북(Colab): [04_evaluate](https://colab.research.google.com/github/gimghoon/speech_leaderboard/blob/main/notebooks/04_evaluate.ipynb) · [03_train_k1](https://colab.research.google.com/github/gimghoon/speech_leaderboard/blob/main/notebooks/03_train_k1.ipynb)
+- **v4 (12월 11일):** 기획서 [docs/proposal_v4.md](docs/proposal_v4.md) · 평가기 [eot-bench fork `ko-extras`](https://github.com/gimghoon/eot-bench/tree/ko-extras) · Test [gimghoon/ko-eot-bench-test](https://huggingface.co/datasets/gimghoon/ko-eot-bench-test) (AI 라벨 400개) · 미세조정 모델 [gimghoon/smart-turn-ko-v4](https://huggingface.co/gimghoon/smart-turn-ko-v4) · 학습 대본 [data/train_tts](data/train_tts/README.md)
 - 이전 버전(MInDS-14 파일럿, 10월 29일): 태그 [`v1-pilot`](https://github.com/gimghoon/speech_leaderboard/tree/v1-pilot)
 
-한국어 음성 대화에서 사용자가 잠깐 멈출 때는 **기다리고(HOLD)**, 정말 말을 끝냈을 때는 **빠르게 종료(END)** 를 판단하는지 평가하는 리더보드입니다. 직접 녹음 없이 공개 자료만 씁니다. 기획서: [docs/proposal_v3.md](docs/proposal_v3.md) (v2와 설계 검토: `docs/proposal_v2.md`, `docs/design_review.md`)
+한국어 음성 대화에서 사용자가 잠깐 멈출 때는 **기다리고(HOLD)**, 정말 말을 끝냈을 때는 **빠르게 종료(END)** 를 판단하는지 평가하는 리더보드입니다. 직접 녹음 없이 공개 자료만 씁니다. 기획서: [docs/proposal_v3.md](docs/proposal_v3.md) (v2와 설계 검토: `docs/proposal_v2.md`, `docs/design_review.md`) · 관련 연구: [docs/related_work.md](docs/related_work.md)
 
 ## 데이터 구성
 
@@ -37,6 +38,7 @@ Ext-dev와 Ext-test는 학습에 쓰지 않습니다. 정답이 공개된 자료
 
 ```
 docs/proposal_v3.md          기획서 (현재)
+docs/related_work.md         관련 연구 정리와 시사점
 docs/annotation_guideline.md 정답 작성 지침: A부 라벨 정의·청취 검사 / B부 녹음 주석(향후)
 evaluator/                   실시간 평가기, 지표, 리더보드 집계
 baselines/                   침묵 규칙, Smart Turn

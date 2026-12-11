@@ -117,7 +117,9 @@
       tr.appendChild(el("td", { class: "num" }, ms(r.p90_latency)));
       tr.appendChild(el("td", { class: "num" }, pct(r.turn_cutoff_rate)));
       const t = res(row, "test");
-      tr.appendChild(t ? withCi(metric(row, "test", "lat@5%"), (t.ci95 || {})["lat@5%"], ms) : el("td", { class: "num muted" }, "준비 중"));
+      tr.appendChild(t ? withCi(metric(row, "test", "lat@5%"), (t.ci95 || {})["lat@5%"], ms) : ((DATA.sets || {}).test
+        ? el("td", { class: "num muted", title: "Test는 직접 돌린 모델만 잽니다" }, "–")
+        : el("td", { class: "num muted" }, "준비 중")));
       const m = el("td", { class: "measured" }, MEASURED[row.measured_by] || row.measured_by || "–");
       if (row.measured_on) m.appendChild(el("span", { class: "sub" }, row.measured_on));
       tr.appendChild(m);
