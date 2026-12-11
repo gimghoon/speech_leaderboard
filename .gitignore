@@ -13,3 +13,5 @@ runs/
 *.pt
 .venv/
 venv/
+
+.env

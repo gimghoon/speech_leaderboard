@@ -2,132 +2,147 @@
 
 김지훈 · 202220760
 
-- 저장소: [gimghoon/speech_leaderboard](https://github.com/gimghoon/speech_leaderboard)
 - 리더보드 사이트: <https://gimghoon.github.io/speech_leaderboard/>
-- Synth-Diag 데이터셋: [gimghoon/ko-eot-synth-diag](https://huggingface.co/datasets/gimghoon/ko-eot-synth-diag) (합성, CC BY 4.0, 카드: [docs/synth_diag_card.md](docs/synth_diag_card.md))
-- 재현 노트북(Colab): [04_evaluate](https://colab.research.google.com/github/gimghoon/speech_leaderboard/blob/main/notebooks/04_evaluate.ipynb) · [03_train_k1](https://colab.research.google.com/github/gimghoon/speech_leaderboard/blob/main/notebooks/03_train_k1.ipynb)
-- **v4 (12월 11일):** 기획서 [docs/proposal_v4.md](docs/proposal_v4.md) · 평가기 [eot-bench fork `ko-extras`](https://github.com/gimghoon/eot-bench/tree/ko-extras) · Test [gimghoon/ko-eot-bench-test](https://huggingface.co/datasets/gimghoon/ko-eot-bench-test) (AI 라벨 400개) · 미세조정 모델 [gimghoon/smart-turn-ko-v4](https://huggingface.co/gimghoon/smart-turn-ko-v4) · 학습 대본 [data/train_tts](data/train_tts/README.md)
-- 이전 버전(MInDS-14 파일럿, 10월 29일): 태그 [`v1-pilot`](https://github.com/gimghoon/speech_leaderboard/tree/v1-pilot)
+- 기획서: [docs/proposal_v4.md](docs/proposal_v4.md) (13장 결과) · 정답 작성 지침: [docs/annotation_guideline.md](docs/annotation_guideline.md) · 관련 연구: [docs/related_work.md](docs/related_work.md)
+- 평가 코드: [eot-bench fork `ko-extras`](https://github.com/gimghoon/eot-bench/tree/ko-extras) (LiveKit eot-bench + 신뢰구간·짝지은 비교·쉼 유형 보고, 한국어 결과 전부)
+- Test 데이터셋: [gimghoon/ko-eot-bench-test](https://huggingface.co/datasets/gimghoon/ko-eot-bench-test) (AI 라벨 400개, CC BY 4.0)
+- 미세조정 모델: [gimghoon/smart-turn-ko-v4](https://huggingface.co/gimghoon/smart-turn-ko-v4) (BSD-2) · 학습 대본: [data/train_tts](data/train_tts/README.md) (CC BY-SA 4.0)
+- 재현 노트북(Colab): [04_evaluate](https://colab.research.google.com/github/gimghoon/speech_leaderboard/blob/main/notebooks/04_evaluate.ipynb) (채점) · [03_train_k1](https://colab.research.google.com/github/gimghoon/speech_leaderboard/blob/main/notebooks/03_train_k1.ipynb) (학습 데이터와 미세조정)
+- 이전 버전: v3(12월 9일, Ext 분할·Synth-Diag) 문서는 [docs/archive](docs/archive), 결과는 [archive/v3](archive/v3) · 파일럿(10월 29일)은 태그 [`v1-pilot`](https://github.com/gimghoon/speech_leaderboard/tree/v1-pilot)
 
-한국어 음성 대화에서 사용자가 잠깐 멈출 때는 **기다리고(HOLD)**, 정말 말을 끝냈을 때는 **빠르게 종료(END)** 를 판단하는지 평가하는 리더보드입니다. 직접 녹음 없이 공개 자료만 씁니다. 기획서: [docs/proposal_v3.md](docs/proposal_v3.md) (v2와 설계 검토: `docs/proposal_v2.md`, `docs/design_review.md`) · 관련 연구: [docs/related_work.md](docs/related_work.md)
+음성 AI는 사용자가 조용해지면 응답할지 정해야 합니다. 생각하느라 멈춘 사람은 **기다리고(hold)**, 말을 끝낸 사람에게는 **빨리 응답(eot)** 해야 합니다. 이 리더보드는 LiveKit [eot-bench](https://github.com/livekit/eot-bench)의 정의와 평가 코드를 그대로 써서 한국어 모델을 비교합니다.
 
-## 데이터 구성
+## 데이터 세 갈래
 
-| 세트 | 출처 | 규모 | 용도 |
-|---|---|---|---|
-| **Ext-test** | LiveKit eot-bench-data `ko`의 고정 절반 | 188개 | **주 순위** |
-| Ext-dev | 같은 자료의 나머지 절반 | 189개 | 판단 규칙·체크포인트 선택 |
-| Synth-Diag | Zeroth-Korean test 화자 낭독에 쉼 삽입·문장 이어붙이기 ([Hugging Face](https://huggingface.co/datasets/gimghoon/ko-eot-synth-diag)) | 400개 | 긴 멈춤 진단 전용 (**합성**, 순위 제외) |
-| Train-auto | MINDS-14 ko 실제 멈춤 + Zeroth-Korean 쉼 삽입·이어붙이기 + TTS 머뭇거림(선택) | 생성량 조절 | 학습 |
-
-Ext-dev와 Ext-test는 학습에 쓰지 않습니다. 정답이 공개된 자료라서, 제출은 코드로 받고 운영자가 다시 실행합니다(규칙: 기획서 5장).
-
-## 현재 결과 (Ext-test, 대표 점수 Lat@5%)
-
-| 모델 | Lat@5% | Lat@10% | FCR@300ms | FCR@600ms |
+| 세트 | 출처 | 규모 | 정답 | 용도 |
 |---|---|---|---|---|
-| Smart Turn K1 (K1, 한국어 적응) | 718ms [537, 814] | 527ms | 23.7% | 8.1% |
-| Smart Turn v3.2 (G1) | 723ms [546, 832] | 536ms | 21.0% | 8.6% |
-| 침묵 규칙 (R1) | 800ms [700, 1200] | 700ms | 59.7% | 16.1% |
+| **Validation** | LiveKit eot-bench-data `ko` 전체 (상담 에이전트와 통화하는 사용자) | 377개, hold 382 | 원 라벨 그대로 | **주 순위**, 체크포인트 선택 |
+| **Test** | YODAS2 한국어 유튜브 대화 → 화자 분리·Whisper·Gemini로 가공 | 400개, hold 245 (82개 영상) | **AI 라벨(사람 확인 없음)** | 미세조정 효과 판단, 한 번만 |
+| Train | KLUE-WoS 대화 → Gemini 대본 1,465개 → Qwen3-TTS | 2,268개 | 대본의 쉼 위치 | Smart Turn 미세조정 |
 
-짝지은 bootstrap에서 Smart Turn(G1)이 침묵 규칙보다 Lat@5%가 짧을 확률은 98.9%입니다. K1은 실제 음성(Ext-test)에서 G1과 차이가 없고(49%), 합성 긴 멈춤(Synth-Diag)에서는 Lat@5% 2630 → 2227ms로 좋아졌습니다(99.2%, 같은 생성기라 낙관적). 학습 방법: `python -m k1.train --train data/train_auto/train.jsonl --out runs/k1 --epochs 1 --lr 5e-6 --distill 0.5 --evals-per-epoch 8` (기획서 6.1).
+세 세트는 출처가 모두 다릅니다. Test 가공 규칙은 미세조정 결과를 보기 전에 정했고, 결과를 본 뒤 바꾸지 않았습니다. 정답 규칙은 [정답 작성 지침](docs/annotation_guideline.md) A부에 있습니다.
 
-전체 표(Ext-dev, Synth-Diag 포함)는 `site/leaderboard.md`에 있습니다.
+## 결과 (대표 점수 Lat@5%: 끊음 비율 5% 이하에서 가장 짧은 평균 응답 지연, ms)
+
+**Validation** (eot-bench ko 377개). "LiveKit"은 LiveKit이 공개한 예측, "우리"는 직접 실행.
+
+| # | 모델 | 종류 | Lat@5% [95% CI] | Lat@10% | 측정 |
+|---|---|---|---|---|---|
+| 1 | LiveKit Turn Detector v1.1 | 클라우드 | 324 [245, 402] | 234 | LiveKit |
+| 2 | LiveKit v1.1-mini | 공개 | 410 [317, 578] | 285 | LiveKit |
+| 3 | **Smart Turn KO v4 (step 345)** | 미세조정 | **691 [607, 791]** | 534 | 우리 |
+| 4 | Smart Turn KO v4 step 690 (규칙대로) | 미세조정 | 700 [556, 776] | 486 | 우리 |
+| 5 | Inworld SAVA | 공개 | 710 | 572 | LiveKit |
+| 6 | ultraVAD | 공개 | 731 | 636 | LiveKit |
+| 7 | Smart Turn v3.2 | 공개 | 734 [645, 825] | 586 | LiveKit |
+| 8 | Soniox | 상용 STT | 786 | 615 | LiveKit |
+| 9 | VAP | 공개 | 800 | 642 | LiveKit |
+| 10 | OpenAI GPT Realtime 2 | frontier | 824 | 668 | LiveKit |
+| 11 | Gradium | 상용 STT | 830 | 685 | LiveKit |
+| 12 | VAD 침묵 규칙 | 규칙 | 900 [800, 1500] | 700 | 평가기 |
+| 13 | Gemini Live | frontier | 939 | 939 | 우리 |
+
+**Test** (AI 라벨 400개, 직접 돌린 모델만)
+
+<!-- TEST_TABLE -->
+| 모델 | 판단 방식 | Lat@5% [95% CI] | Lat@10% |
+|---|---|---|---|
+| **Inworld SAVA** | 스트리밍(쉼 동안 계속) | **1900 [1536, 2356]** | 1394 |
+| VAP | 스트리밍(쉼 동안 계속) | 2091 [1721, 2280] | 1448 |
+| LiveKit v1.1-mini | 전사(텍스트) | 2148 [1707, 2500] | 1482 |
+| Smart Turn KO v4 (step 345) | 쉼 0.2초 시점 하나 | 2170 [1652, 2428] | 1459 |
+| Smart Turn KO v4 step 690 | 쉼 0.2초 시점 하나 | 2292 [1695, 2500] | 1454 |
+| Smart Turn v3.2 | 쉼 0.2초 시점 하나 | 2356 [1701, 2500] | 1456 |
+| Gemini Live | 0/1 이벤트 | 2500 | 1500 |
+| VAD 침묵 규칙 | 침묵 길이 | 2500 [2000, 2500] | 1500 |
+<!-- /TEST_TABLE -->
+
+- **미세조정:** Validation에서 734 → 691 ms(짝지은 bootstrap에서 앞설 확률 96.9%, 이 세트로 체크포인트를 골라 낙관적). Test에서는 앞설 확률 75.9%로, **미리 정한 기준(95%)에 못 미쳐 개선으로 보지 않습니다.** 미리 정한 체크포인트 규칙대로 고른 step 690도 Test 76.4%로 같습니다.
+- **Test에서는 모든 모델이 크게 느려집니다.** 쉼 0.2초 시점 하나로 판단하는 모델은 침묵 규칙 근처로 떨어지고, 쉼 동안 계속 판단을 고치는 **Inworld SAVA가 가장 잘 버팁니다**(Smart Turn보다 앞설 확률 96.9%). 일상 대화에서는 완결된 문장 뒤에 쉬었다가 이어 말하는 일이 많아 쉼 직후의 소리만으로는 말차례 끝과 구분되지 않습니다. 배경음·화자 분리 오류, 늘인 eot의 배경음이 원인이 아님을 확인했습니다(기획서 13장).
+- **데이터 양·대본 유형 실험:** 학습 데이터를 25%만 쓰거나 대본 유형 하나를 빼도 Validation Lat@5%가 686~712 ms로 구분되지 않습니다(기획서 13장).
+- ultraVAD는 실행 환경 메모리가 부족해, LiveKit v1.1은 클라우드 키가 필요해 Test 결과가 없습니다.
+- 전체 지표(Lat@2/10%, 끊음@300/600ms, p90, 쉼 유형별 끊음)는 [site/leaderboard.md](site/leaderboard.md)와 사이트에 있습니다.
+
+## 재현
+
+### 1. 채점 (eot-bench fork)
+
+```bash
+git clone -b ko-extras https://github.com/gimghoon/eot-bench && cd eot-bench
+uv venv && uv pip install -e .
+# Validation: 모델 하나 실행 → 지표
+eot-harness predict --path livekit/eot-bench-data --name ko --split validation \
+  --adapter eot_harness.smart_turn_ko_adapter:SmartTurnKoAdapter --batch-size 64 --output-dir output
+# Test: 직접 돌릴 수 있는 모델 전부 + 지표 + 쉼 태그 + 신뢰구간·짝지은 비교
+bash scripts/run_ko_test.sh
+```
+
+결과는 `output/<데이터>__<split>__min_silence_100ms/ko/` 아래 모델별 폴더와 `extras/extras.json`에 생깁니다. 저장된 결과가 fork에 모두 있어서, 다시 실행하지 않고 바로 사이트 데이터를 만들 수 있습니다.
+
+### 2. Test 만들기 (`tools/build_test_yodas.py`)
+
+```bash
+pip install -r requirements.txt
+python tools/build_test_yodas.py --work work/test_v4 --stages select,fetch            # 영상 고르기, 원 음성 받기
+python tools/build_test_yodas.py --work work/test_v4 --stages diarize,turns --diarizer vad-embed
+python tools/build_test_yodas.py --work work/test_v4 --stages words --per-video 10    # Whisper (GPU/MPS 권장)
+GEMINI_API_KEY=... python tools/build_test_yodas.py --work work/test_v4 --stages check,export --per-video 10
+```
+
+### 3. 학습 데이터와 미세조정
+
+```bash
+GEMINI_API_KEY=... python -m traindata.make_llm_scripts --n 1500 --out data/train_tts/scripts.jsonl   # 공개본이 이미 있음
+python -m traindata.make_tts_v4 --scripts data/train_tts/scripts.jsonl \
+    --zeroth data/sources/zeroth_train --out <drive>/train_tts --qc            # Colab GPU, Qwen3-TTS + Whisper 검사
+python tools/fetch_ext_ko.py data/ext_ko                                       # Validation 음성 (체크포인트 선택용)
+python -m k1.train --train <drive>/train_tts/turns.jsonl --split train --scripts data/train_tts/scripts.jsonl \
+    --select data/ext_ko/annotations.jsonl --select-mode score_point --taus 0.1,0.2,0.3 \
+    --lr 2e-5 --distill 0.3 --epochs 3 --evals-per-epoch 4 --out runs/v4_d03_lr2e5
+python -m k1.export runs/v4_d03_lr2e5/ckpt_690.pt smart-turn-ko-v4-step690.onnx  # 특정 체크포인트 내보내기
+```
+
+합성 음성은 실제 사람(Zeroth-Korean 화자)의 목소리를 복제한 것이라 공개하지 않습니다. 대본과 코드로 다시 만들 수 있습니다. 전체 흐름은 노트북 `03_train_k1.ipynb`에 있습니다.
+
+### 4. 사이트
+
+```bash
+python tools/build_site_data.py --validation <fork>/output/livekit__eot-bench-data__validation__min_silence_100ms/ko \
+    --test <fork>/output/gimghoon__ko-eot-bench-test__test__min_silence_100ms/ko --out site/leaderboard.json
+python -m http.server 8765 --directory site      # 로컬 미리보기
+```
+
+`main`에 `site/` 변경을 push하면 GitHub Actions(`.github/workflows/pages.yml`)가 GitHub Pages로 배포합니다.
+
+## 모델 추가하기
+
+eot-bench 어댑터 형식(`predict_batch` 또는 스트리밍 `predict_turn`)으로 모델을 감싸면 위 명령으로 Validation과 Test를 채점할 수 있습니다. 가장 짧은 예는 fork의 `eot_harness/smart_turn_ko_adapter.py`(ONNX 파일 하나를 바꿔 끼움)입니다. 결과 폴더를 `tools/build_site_data.py`로 모으면 사이트에 반영됩니다.
 
 ## 폴더
 
 ```
-docs/proposal_v3.md          기획서 (현재)
-docs/related_work.md         관련 연구 정리와 시사점
-docs/annotation_guideline.md 정답 작성 지침: A부 라벨 정의·청취 검사 / B부 녹음 주석(향후)
-evaluator/                   실시간 평가기, 지표, 리더보드 집계
-baselines/                   침묵 규칙, Smart Turn
-traindata/                   Train-auto·Synth-Diag 생성기
-tools/fetch_ext_ko.py        eot-bench ko 내려받기 → data/ext_ko
-tools/split_ext_ko.py        Ext-dev / Ext-test 고정 분할
-tools/listen_sample.py       합성 자료 청취 검사 표본과 집계
-tools/make_listen_clips.py   홈페이지 "들어 보기" 퀴즈 음성 (Ext-dev + Synth-Diag)
-k1/                          K1: Smart Turn 미세조정 (ONNX→PyTorch 변환, 학습, ONNX 내보내기)
-site/                        홈페이지 (GitHub Pages 정적 사이트, leaderboard.json을 읽어 그림)
-licenses/                    외부 자료 출처와 이용 조건 (ATTRIBUTION.md)
-tools/prepare_audio.py, build_annotations.py, data/prompts.csv, docs/recording_protocol.md
-                             직접 녹음 세트(향후 확장)용
+docs/proposal_v4.md            기획서 (현재). 13장 결과, 12장 결정 기록
+docs/annotation_guideline.md   정답 작성 지침: A부 세 세트의 정답 / B부 사람 녹음 Test(향후)
+docs/failure_analysis_v4.md    Validation에서 Smart Turn이 끊는 쉼 유형
+docs/eotbench_fork_plan.md     fork에 더한 보고 항목
+docs/presentation_notes.md     발표 노트
+docs/gemini_live.md            Gemini Live 측정 방법
+tools/build_test_yodas.py      Test 가공 전체
+tools/build_site_data.py       fork 결과 → site/leaderboard.json
+tools/failure_analysis.py      실패 유형 분석
+tools/fetch_ext_ko.py          eot-bench ko 내려받기 (학습 중 Validation 채점용)
+traindata/make_llm_scripts.py  Gemini 대본 생성
+traindata/make_tts_v4.py       Qwen3-TTS 합성, 쉼 넣기, Whisper 검사 (synth.py의 배경음 처리 재사용)
+data/train_tts/                학습 대본 1,465개와 카드
+k1/                            Smart Turn PyTorch 복원(model.py), 학습(train.py), ONNX 내보내기(export.py)
+evaluator/                     v3 자체 평가기. k1/train.py의 Validation 채점에 사용 (fork와 같은 값 확인)
+site/                          홈페이지 (leaderboard.json을 읽어 그림)
+licenses/                      외부 자료 출처와 이용 조건
+archive/v3/                    v3 기준 모델·점수·합성 생성기
+archive/recording/             사람 녹음 Test(향후 과제)용 지시문·도구·서식
+docs/archive/                  v2·v3 기획서, 설계 검토, v3 발표 노트
 ```
 
-## 데이터 준비
+## 라이선스
 
-```bash
-pip install -r requirements.txt
-python tools/fetch_ext_ko.py data/ext_ko          # eot-bench ko 377개 (CC BY 4.0)
-python tools/split_ext_ko.py data/ext_ko          # → data/ext_ko/dev.jsonl, test.jsonl
-# Synth-Diag: Hugging Face에서 받기 (아래 생성 명령과 같은 파일)
-hf download gimghoon/ko-eot-synth-diag --repo-type dataset --local-dir data/synth_diag --include 'diag.jsonl' 'audio/*.wav'
-# 또는 Zeroth-Korean test 분할로 직접 생성 (쉼 길이 4구간 균등, 말차례당 쉼 1개)
-python -m traindata.make_train_auto extract-zeroth data/sources/zeroth_test test.parquet
-python -m traindata.make_train_auto build --zeroth data/sources/zeroth_test --out data/synth_diag \
-       --n-t2 200 --n-t3 200 --seed 7 --pause-bins 0.3-0.6,0.6-1.2,1.2-2,2-3 --single-split diag
-python tools/listen_sample.py data/synth_diag/diag.jsonl --per-kind 10 --out work/listen_diag   # 청취 검사
-```
-
-## 평가기 (`evaluator/`)
-
-[livekit/eot-bench](https://github.com/livekit/eot-bench)와 같은 정의로 채점합니다. 침묵 구간마다 0.1초 간격으로 모델에 과거 음성만 주고, 판단 규칙(기준값 × 최소 대기 × 최대 대기) 5,454개를 모두 계산해 대표 점수를 뽑습니다.
-
-| 지표 | 의미 |
-|---|---|
-| **Lat@5%** (대표) | 생각 멈춤을 끊는 비율이 5% 이하일 때 가장 짧은 평균 응답 지연 |
-| Lat@10% | 같은 방식, 허용 10% |
-| FCR@300ms / FCR@600ms | 평균 지연이 300/600ms 이하일 때 가장 낮은 끊음 비율 |
-
-```bash
-# 한 번 실행한 점수 파일로 dev/test를 따로 채점할 수 있습니다 (turn_id로 맞춤)
-python -m evaluator.run   --detector baselines/smart_turn.py:SmartTurn --annotations data/ext_ko/annotations.jsonl \
-                          --audio-dir data/ext_ko/audio --out scores/smart_turn/ext_ko.jsonl
-python -m evaluator.score --annotations data/ext_ko/dev.jsonl --scores scores/smart_turn/ext_ko.jsonl \
-                          --dataset ext_dev --name "Smart Turn v3.2 (G1)" --out reports/smart_turn__ext_dev.json
-python -m evaluator.score --annotations data/ext_ko/test.jsonl --scores scores/smart_turn/ext_ko.jsonl \
-                          --dataset ext_test --name "Smart Turn v3.2 (G1)" --fixed 0.91,0.6,1.5 \
-                          --out reports/smart_turn__ext_test.json      # --fixed: Ext-dev에서 고른 (θ,d,T)
-python -m evaluator.score --annotations data/ext_ko/test.jsonl --vad-rule --dataset ext_test \
-                          --name "VAD silence rule (R1)" --out reports/vad_rule__ext_test.json
-python -m evaluator.leaderboard reports/*.json --primary ext_test --out site/leaderboard.json
-python tests/test_metrics.py
-```
-
-**검증:** Ext-ko에서 VAD 규칙 점수는 eot-bench 공개 한국어 수치와 완전히 일치합니다. Smart Turn v3.2는 Lat@5% 725ms(공개 734ms)로 거의 일치합니다. 자세한 비교는 `docs/proposal_v2.md` 4.4에 있습니다. Ext-test는 188개라 Lat@5% 신뢰구간 폭이 약 300ms입니다. 100ms 안팎의 차이는 구분하기 어렵습니다.
-
-## 학습 데이터 Train-auto (`traindata/`)
-
-```bash
-python -m traindata.make_train_auto extract-zeroth data/sources/zeroth train0.parquet   # Zeroth-Korean (CC BY 4.0)
-python -m traindata.align_words data/sources/zeroth          # 선택, Colab GPU: Whisper 단어 시각
-python -m traindata.make_train_auto build --zeroth data/sources/zeroth --minds ../minds-ko-korean-only-v1 \
-       --out data/train_auto --n-t2 2000 --n-t3 2000
-python -m traindata.make_tts_turns --backend melo --out data/train_auto_t4   # 선택, Colab: TTS 머뭇거림
-```
-
-| 종류 | 내용 |
-|---|---|
-| t1 | MINDS 실제 멈춤. 자동 라벨 중 침묵 구간이 실제로 조용한 것만 사용 |
-| t2 | 문장 중간 단어 사이 틈에 쉼 삽입 |
-| t3 | 같은 화자의 문장 2~3개를 쉼을 두고 이어 붙임 |
-| t4 | TTS로 만든 필러와 자기 수정 |
-
-공통 처리:
-- 끝 침묵은 4~5초입니다.
-- 침묵 구간은 원본 배경음으로 채우고, 모든 턴에 배경 소음을 깔아서 끼워 넣은 흔적이 단서가 되지 않게 했습니다.
-- dev 분할은 화자(t4는 대본) 단위로 나눴습니다.
-
-참가자 모델은 `evaluator/api.py`의 `Detector`를 상속해 `predict(audio, t, silence_dur) -> 확률`만 구현하면 됩니다. 예시는 `baselines/`에 있고, 전체 흐름은 `notebooks/04_evaluate.ipynb`(평가, CPU)와 `notebooks/03_train_k1.ipynb`(K1 학습, GPU)에 있습니다.
-
-## 홈페이지 (`site/`)
-
-정적 사이트 하나(`index.html`, `style.css`, `app.js`)가 `site/leaderboard.json`과 `site/listen.json`을 읽어 리더보드 표, FCR–지연 곡선, 멈춤 길이별 생존율, 들어 보기 퀴즈를 그립니다.
-
-```bash
-python -m evaluator.leaderboard reports/*.json --primary ext_test --out site/leaderboard.json   # 점수 갱신
-python tools/make_listen_clips.py                                                              # 퀴즈 음성
-python -m http.server 8765 --directory site                                                    # 로컬 미리보기
-```
-
-`main`에 `site/` 변경을 push하면 GitHub Actions(`.github/workflows/pages.yml`)가 `site/` 폴더만 GitHub Pages로 배포합니다(저장소 설정 → Pages → Source: GitHub Actions).
+eot-bench-data·YODAS2·Zeroth-Korean은 CC BY 4.0, KLUE-WoS는 CC BY-SA 4.0(학습 대본도 같은 라이선스), Smart Turn은 BSD-2(미세조정 모델도 BSD-2), Qwen3-TTS는 Apache-2.0입니다. 자세한 출처는 [licenses/ATTRIBUTION.md](licenses/ATTRIBUTION.md)에 있습니다.

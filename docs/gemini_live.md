@@ -63,7 +63,7 @@ pip install google-genai
 python tools/gemini_live_eot.py --annotations data/ext_ko/test.jsonl --out runs/gemini_live/default/ext_test.jsonl --concurrency 3
 python tools/gemini_live_eot.py --annotations data/ext_ko/test.jsonl --out runs/gemini_live/sil300/ext_test.jsonl --silence-ms 300 --concurrency 3
 python -m evaluator.score --annotations data/ext_ko/test.jsonl --scores runs/gemini_live/default/ext_test.jsonl \
-    --name "Gemini Live" --dataset ext_test --compare scores/smart_turn/ext_ko.jsonl
+    --name "Gemini Live" --dataset ext_test --compare archive/v3/scores/smart_turn/ext_ko.jsonl
 ```
 
 - 같은 명령을 다시 실행하면 이미 끝난 턴은 건너뛰고 빠진 턴만 돌린다(`*.events.jsonl`에 턴별 응답 시각, 서버 이벤트, 모델이 한 말이 남는다).

@@ -24,6 +24,10 @@ v2(`proposal_v2.md`)는 팀이 직접 녹음한 평가 세트(Think-Val/Test)를
 | [LiveKit eot-bench](https://github.com/livekit/eot-bench) | 14개 언어, 업무 대화(한국어 377개) | 한국어 부분을 **고정 분할해 주 평가 세트로** 쓴다. 평가 정의도 같다 |
 | [Smart Turn v3.2](https://github.com/pipecat-ai/smart-turn) | 23개 언어 음성 기반 판단 모델 | 일반 모델 기준선(G1)이자 한국어 적응(K1)의 출발점 |
 | [TurnBench (SLT 2026)](https://arxiv.org/abs/2608.25218) | 여러 분야의 말차례 | 한국어 특화 아님 |
+| [Full-Duplex-Bench](https://arxiv.org/abs/2503.04721) | 전이중 모델의 쉼 처리 (실제 216 + 합성 137) | 실제/합성을 따로 보고하는 선례. Synth-Diag 분리의 근거 |
+| [OpenETD](https://arxiv.org/abs/2503.23439) | 영어 합성 쉼 삽입 + 실제 | 합성 → 실제에서 F1 24~48점 하락. 합성을 순위에 쓰지 않는 근거 |
+
+다른 언어의 EOT 연구(Easy Turn, BanglaTurn, 터키어 등)와 이 리더보드에 주는 시사점은 [related_work.md](related_work.md)에 정리했다.
 
 **기여**
 1. eot-bench 한국어를 **선택용(Ext-dev)과 순위용(Ext-test)으로 고정 분할**한 공개 리더보드. 평가기는 eot-bench 수치를 재현한다(4.4).

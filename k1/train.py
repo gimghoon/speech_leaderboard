@@ -3,6 +3,7 @@
     python -m k1.train --train data/train_auto/train.jsonl --out runs/k1 --epochs 3
     python -m k1.train --train data/train_auto/train.jsonl --out runs/k1_t1t2 --kinds t1,t2   # source ablation
     python -m k1.train --train data/train_auto/train.jsonl --out runs/k1_25 --frac 0.25        # data-size curve
+    python -m k1.train ... --kinds=-number_dictation                                          # v4: leave one script type out
 
 Training samples mimic the evaluator: for a silence span, the model sees the
 last 8 s of audio up to (span start + tau), tau on the 0.1 s query grid (<= 3.5 s);
@@ -81,8 +82,11 @@ def load_train_spans(paths: list[Path], kinds: set[str] | None, frac: float, see
                 r = json.loads(line)
                 r["_dir"] = p.parent
                 rows.append(r)
-    if kinds:
-        rows = [r for r in rows if r.get("kind") in kinds]
+    if kinds:  # v3 rows carry "kind" (t1-t4), v4 TTS rows carry the script "type"
+        keep = {k for k in kinds if not k.startswith("-")}
+        drop = {k[1:] for k in kinds if k.startswith("-")}
+        rows = [r for r in rows if (not keep or r.get("kind", r.get("type")) in keep)
+                and r.get("kind", r.get("type")) not in drop]
     if split:
         rows = [r for r in rows if r.get("split", "train") == split]
     if script_ids is not None:  # scripts removed from scripts.jsonl after synthesis are dropped here
@@ -259,7 +263,7 @@ def main() -> None:
     ap.add_argument("--select", type=Path, default=Path("data/ext_ko/dev.jsonl"), help="Ext-dev annotations")
     ap.add_argument("--select-audio", type=Path, default=Path("data/ext_ko/audio"))
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--kinds", help="comma list, e.g. t1,t2 (default: all)")
+    ap.add_argument("--kinds", help="comma list of kinds/types to keep, e.g. t1,t2; prefix '-' to drop one, e.g. -number_dictation")
     ap.add_argument("--frac", type=float, default=1.0, help="fraction of training turns (data-size curve)")
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--queries-per-span", type=int, default=4)
