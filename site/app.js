@@ -1,5 +1,5 @@
 /* Leaderboard, FCR-latency curve, breakdown tables and listening quiz.
-   Reads leaderboard.json (built by tools/build_site_data.py from the eot-bench fork) and listen.json. */
+   Reads leaderboard.json (built by tools/build_site_data.py from the eot-bench fork) and viewer.json (tools/build_model_view.py). */
 (function () {
   "use strict";
   const PRIMARY = "validation";
@@ -7,17 +7,21 @@
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
   const KINDS = {
-    rule: { label: "규칙", cls: "k-rule" },
-    open: { label: "공개 모델", cls: "k-open" },
-    stt: { label: "상용 STT", cls: "k-stt" },
+    rule: { label: "Rule", cls: "k-rule" },
+    open: { label: "Open model", cls: "k-open" },
+    stt: { label: "Commercial STT", cls: "k-stt" },
     frontier: { label: "Frontier", cls: "k-frontier" },
-    finetune: { label: "미세조정", cls: "k-finetune" },
+    finetune: { label: "Fine-tuned", cls: "k-finetune" },
   };
-  const MEASURED = { livekit: "LiveKit 공개", ours: "우리", harness: "평가기 계산" };
+  const MEASURED = { livekit: "LiveKit", ours: "Ours", harness: "Evaluator" };
   const TAGS = [
-    ["final_ending", "종결어미"], ["connective_ending", "연결어미"], ["filler", "필러"],
-    ["number_spelling", "숫자·철자"], ["other", "기타"],
+    ["final_ending", "Final ending"], ["connective_ending", "Connective ending"], ["filler", "Filler"],
+    ["number_spelling", "Number/spelling"], ["other", "Other"],
   ];
+  // how the evaluator reads each model: one score 0.2 s into the pause, a score through the pause, or a 0/1 event
+  const decision = (id) => /^vad_baseline/.test(id) ? "Rule"
+    : /^(inworld_sava|vap_)/.test(id) ? "Streaming"
+    : /^(soniox|gradium|openai_realtime|gemini_live)/.test(id) ? "Binary" : "Point";
   // curve: at most this many models at once (categorical slots 1-6 stay distinguishable)
   const MAX_SERIES = 6;
   const SLOTS = ["--c1", "--c2", "--c3", "--c4", "--c5", "--c6"];
@@ -83,7 +87,7 @@
     const tbody = document.querySelector("#lb-table tbody");
     tbody.replaceChildren();
     const [set, k] = sortKey.split(":");
-    const val = (r) => (k === "p90" ? (res(r, set) || {}).p90_latency : k === "turn" ? (res(r, set) || {}).turn_cutoff_rate : metric(r, set, k));
+    const val = (r) => metric(r, set, k);
     const rows = DATA.rows.slice().sort((a, b) => {
       const va = val(a), vb = val(b);
       if (va == null) return 1;
@@ -96,33 +100,17 @@
       const rk = rank.indexOf(row.run_id);
       if (rk === 0) tr.className = "top";
       const r = res(row) || {};
-      const rankCell = el("td", { class: "num" }, rk >= 0 ? String(rk + 1) : "–");
-      // paired bootstrap against the next-ranked model: below 95% -> "차이 불확실"
-      const next = rk >= 0 ? rank[rk + 1] : null;
-      const p = next && r.p_better ? r.p_better[next] : null;
-      if (p != null && p < 0.95) {
-        rankCell.appendChild(el("span", { class: "unsure", title: `${byId[next].name}보다 Lat@5%가 짧을 확률 ${(p * 100).toFixed(0)}%` }, "차이 불확실"));
-      }
-      tr.appendChild(rankCell);
-      const name = el("td", { class: "model" }, row.name);
-      if (row.note) name.appendChild(el("span", { class: "sub" }, row.note));
-      tr.appendChild(name);
+      tr.appendChild(el("td", { class: "num" }, rk >= 0 ? String(rk + 1) : "–"));
+      tr.appendChild(el("td", { class: "model" }, row.name));
       const kt = el("td"); kt.appendChild(kindBadge(row.kind)); tr.appendChild(kt);
+      tr.appendChild(el("td", { class: "decision" }, decision(row.run_id)));
       const ci = r.ci95 || {};
       tr.appendChild(withCi(metric(row, PRIMARY, "lat@5%"), ci["lat@5%"], ms));
-      tr.appendChild(el("td", { class: "num" }, ms(metric(row, PRIMARY, "lat@2%"))));
       tr.appendChild(el("td", { class: "num" }, ms(metric(row, PRIMARY, "lat@10%"))));
-      tr.appendChild(el("td", { class: "num" }, pct(metric(row, PRIMARY, "fcr@300ms"))));
       tr.appendChild(el("td", { class: "num" }, pct(metric(row, PRIMARY, "fcr@600ms"))));
-      tr.appendChild(el("td", { class: "num" }, ms(r.p90_latency)));
-      tr.appendChild(el("td", { class: "num" }, pct(r.turn_cutoff_rate)));
       const t = res(row, "test");
-      tr.appendChild(t ? withCi(metric(row, "test", "lat@5%"), (t.ci95 || {})["lat@5%"], ms) : ((DATA.sets || {}).test
-        ? el("td", { class: "num muted", title: "Test는 직접 돌린 모델만 잽니다" }, "–")
-        : el("td", { class: "num muted" }, "준비 중")));
-      const m = el("td", { class: "measured" }, MEASURED[row.measured_by] || row.measured_by || "–");
-      if (row.measured_on) m.appendChild(el("span", { class: "sub" }, row.measured_on));
-      tr.appendChild(m);
+      tr.appendChild(t ? withCi(metric(row, "test", "lat@5%"), (t.ci95 || {})["lat@5%"], ms) : el("td", { class: "num muted" }, "–"));
+      tr.appendChild(el("td", { class: "measured" }, MEASURED[row.measured_by] || row.measured_by || "–"));
       tbody.appendChild(tr);
     });
     document.querySelectorAll("#lb-table th.sortable").forEach((th) => {
@@ -164,28 +152,19 @@
   function renderBinary() {
     const rows = DATA.rows.filter((r) => res(r) && res(r).binary);
     if (!rows.length) { document.getElementById("binary-table").textContent = "0/1 모델 결과가 없습니다."; return; }
-    const tail = rows[0].results[PRIMARY].binary.eot_tail_median_s;
-    simpleTable("binary-table", ["모델", "hold 끊음", "eot 응답 없음", "응답한 eot 평균 지연", "응답한 eot p90 지연"],
+    simpleTable("binary-table", ["Model", "False cutoff", "No response", "Mean latency", "p90 latency"],
       rows.map((r) => { const b = res(r).binary; return [r.name, pct(b.hold_cutoff_rate), pct(b.eot_no_response_rate), ms(b.eot_mean_latency_responded), ms(b.eot_p90_latency_responded)]; }));
-    document.getElementById("binary-note").textContent =
-      `eot 뒤에 남은 음성 길이의 중앙값은 ${tail != null ? tail.toFixed(2) : "?"}초입니다. 그보다 늦게 응답하는 모델은 "응답 없음"으로 잡히므로, 응답 없음 비율은 늦게 응답한다는 뜻이기도 합니다.`;
   }
 
   // ---------------------------------------------------------------- breakdowns at the Lat@5% policy
   function renderBreakdowns() {
     const rows = rankOrder().map((id) => byId[id]).filter((r) => res(r).pause_survival);
     if (!rows.length) return;
-    const bins = rows[0].results[PRIMARY].pause_survival.filter((b) => b.n > 0);
-    simpleTable("pause-table", ["모델"].concat(bins.map((b) => `${b.bin.replace("s", "초")} (n=${b.n})`)),
-      rows.map((r) => [r.name].concat(bins.map((bin) => {
-        const b = res(r).pause_survival.find((q) => q.bin === bin.bin);
-        return b && b.survival != null ? pct(1 - b.survival) : "–";
-      }))));
     const tagRows = rows.filter((r) => res(r).by_tag && res(r).by_tag.length);
     if (!tagRows.length) { document.getElementById("tag-table").textContent = "쉼 유형 태그가 없습니다."; return; }
     const ns = Object.fromEntries(tagRows[0].results[PRIMARY].by_tag.map((t) => [t.tag, t.n]));
     const tags = TAGS.filter(([k]) => ns[k]);
-    simpleTable("tag-table", ["모델"].concat(tags.map(([k, l]) => `${l} (n=${ns[k]})`)),
+    simpleTable("tag-table", ["Model"].concat(tags.map(([k, l]) => `${l} (n=${ns[k]})`)),
       tagRows.map((r) => [r.name].concat(tags.map(([k]) => {
         const t = res(r).by_tag.find((q) => q.tag === k);
         return t ? pct(t.cutoff_rate) : "–";
@@ -256,11 +235,11 @@
       t.textContent = Math.round(v * 1000);
       svg.appendChild(t);
     });
-    const xl = sv("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle" }); xl.textContent = "평균 응답 지연 (ms)";
+    const xl = sv("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle" }); xl.textContent = "Mean latency (ms)";
     svg.appendChild(xl);
     svg.appendChild(sv("line", { class: "axis-line", x1: m.l, x2: W - m.r, y1: y(0), y2: y(0) }));
     svg.appendChild(sv("line", { class: "ref-line", x1: m.l, x2: W - m.r, y1: y(0.05), y2: y(0.05) }));
-    const rl = sv("text", { x: W - m.r, y: y(0.05) - 4, "text-anchor": "end" }); rl.textContent = "끊음 5%";
+    const rl = sv("text", { x: W - m.r, y: y(0.05) - 4, "text-anchor": "end" }); rl.textContent = "False cutoff 5%";
     svg.appendChild(rl);
 
     const xs = [];
@@ -301,12 +280,12 @@
       const rowsT = [];
       series.forEach((s, i) => {
         const c = stepAt(s.pts, v);
-        if (c == null) { dots[i].setAttribute("visibility", "hidden"); rowsT.push({ color: s.color, value: "도달 못 함", name: s.row.name }); return; }
+        if (c == null) { dots[i].setAttribute("visibility", "hidden"); rowsT.push({ color: s.color, value: "unreachable", name: s.row.name }); return; }
         dots[i].setAttribute("cx", x(v)); dots[i].setAttribute("cy", y(c)); dots[i].setAttribute("visibility", "visible");
         rowsT.push({ color: s.color, value: pct(c), name: s.row.name });
       });
       rowsT.sort((a, b) => (parseFloat(a.value) || 999) - (parseFloat(b.value) || 999));
-      showTip(clientX, clientY, `평균 지연 ≤ ${Math.round(v * 1000)}ms에서 가장 낮은 끊음 비율`, rowsT);
+      showTip(clientX, clientY, `Mean latency ≤ ${Math.round(v * 1000)}ms: lowest false cutoff`, rowsT);
     };
     hit.addEventListener("pointermove", (e) => move(e.clientX, e.clientY));
     hit.addEventListener("pointerleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); dots.forEach((d) => d.setAttribute("visibility", "hidden")); });
@@ -316,58 +295,108 @@
 
     const budgets = [0.3, 0.5, 0.6, 0.8, 1.0, 1.5];
     const all = rankOrder().map((id) => byId[id]).filter((r) => res(r).pareto && res(r).pareto.length);
-    simpleTable("curve-table", ["모델"].concat(budgets.map((b) => `≤${b * 1000}ms`)),
+    simpleTable("curve-table", ["Model"].concat(budgets.map((b) => `≤${b * 1000}ms`)),
       all.map((r) => [r.name].concat(budgets.map((b) => pct(stepAt(res(r).pareto, b))))));
   }
 
-  // ---------------------------------------------------------------- listening quiz
-  function renderQuiz(items) {
+  // ---------------------------------------------------------------- listening: quiz + real p_eot per model
+  // viewer.json (tools/build_model_view.py): each model's p_eot through the pause and its Lat@5% decision.
+  function modelRow(m, it) {
+    const W = 680, RH = 54, L = 168, R = 664, top = 8, bot = RH - 14;
+    const x = (t) => L + Math.min(t, it.view) / it.view * (R - L);
+    const y = (p) => bot - p * (bot - top);
+    const g = sv("svg", { viewBox: `0 0 ${W} ${RH}`, class: "mrow" });
+    const name = sv("text", { x: 4, y: 24, class: "mname" }); name.textContent = m.label; g.appendChild(name);
+    const kind = sv("text", { x: 4, y: 40, class: "mkind" }); kind.textContent = m.decision; g.appendChild(kind);
+    g.appendChild(sv("rect", { x: L, y: top, width: R - L, height: bot - top, class: "mband" }));
+    const th = m.policy.threshold;
+    g.appendChild(sv("line", { x1: L, x2: R, y1: y(th), y2: y(th), class: "mth" }));
+    const pts = (arr) => arr.map((v, i) => `${x(m.t0 + i * 0.1).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    if (m.p.length) {
+      if (m.decision === "Point") {
+        g.appendChild(sv("polyline", { points: pts(m.p), class: "mcurve faint" }));
+        const k = Math.round((0.2 - m.t0) / 0.1);
+        const v = m.p[Math.max(0, Math.min(k, m.p.length - 1))];
+        g.appendChild(sv("line", { x1: x(0.2), x2: R, y1: y(v), y2: y(v), class: "mcurve" }));
+        g.appendChild(sv("circle", { cx: x(0.2), cy: y(v), r: 3.5, class: "mdot" }));
+      } else {
+        g.appendChild(sv("polyline", { points: pts(m.p), class: "mcurve" }));
+      }
+    }
+    const T = m.policy.timeout;
+    if (T <= it.view) g.appendChild(sv("line", { x1: x(T), x2: x(T), y1: top, y2: bot, class: "mto" }));
+    let label, cls;
+    if (it.answer === "hold") {
+      if (m.cut) { label = `False cutoff ${m.resp.toFixed(1)}s`; cls = "bad"; g.appendChild(sv("line", { x1: x(m.resp), x2: x(m.resp), y1: top - 4, y2: bot + 2, class: "mfire bad" })); }
+      else { label = "기다림"; cls = "ok"; }
+    } else {
+      cls = m.detect ? "ok" : "late";
+      label = m.detect ? `Latency ${m.resp.toFixed(1)}s` : `timeout ${m.resp.toFixed(1)}s`;
+      if (m.resp <= it.view + 1e-9) g.appendChild(sv("line", { x1: x(m.resp), x2: x(m.resp), y1: top - 4, y2: bot + 2, class: "mfire " + cls }));
+    }
+    const out = sv("text", { x: R, y: RH - 2, "text-anchor": "end", class: "mout " + cls }); out.textContent = label; g.appendChild(out);
+    const pol = sv("text", { x: L, y: RH - 2, class: "mpol" });
+    pol.textContent = `threshold ${th} · action_delay ${m.policy.action_delay}s · timeout ${T}s`; g.appendChild(pol);
+    return g;
+  }
+
+  function axisRow(it) {
+    const W = 680, L = 168, R = 664;
+    const g = sv("svg", { viewBox: `0 0 ${W} 22`, class: "mrow axis" });
+    const t = sv("text", { x: 4, y: 15, class: "mkind" }); t.textContent = it.answer === "hold" ? `쉼 ${it.pause}s (hold)` : `쉼 (eot)`; g.appendChild(t);
+    g.appendChild(sv("line", { x1: L, x2: R, y1: 18, y2: 18, class: "max" }));
+    const step = it.view > 2 ? 0.5 : 0.2;
+    for (let v = 0; v <= it.view + 1e-9; v += step) {
+      const xx = L + v / it.view * (R - L);
+      g.appendChild(sv("line", { x1: xx, x2: xx, y1: 14, y2: 18, class: "max" }));
+      const tx = sv("text", { x: xx, y: 11, "text-anchor": v === 0 ? "start" : "middle", class: "mtick" }); tx.textContent = v.toFixed(1) + "s"; g.appendChild(tx);
+    }
+    return g;
+  }
+
+  function renderViewer(items) {
     const box = document.getElementById("quiz");
     box.replaceChildren();
+    box.className = "viewer";
     const score = { right: 0, done: 0 };
     const scoreEl = document.getElementById("quiz-score");
-    const updateScore = () => {
-      scoreEl.textContent = score.done ? `${items.length}문제 중 ${score.done}문제 풀이 · ${score.right}개 정답` : "";
-    };
     items.forEach((it, i) => {
-      const card = el("div", { class: "q" });
+      const card = el("div", { class: "q vcard" });
       const head = el("div", { class: "q-head" });
-      head.append(el("span", null, `문제 ${i + 1}`), el("span", null, it.source));
+      head.append(el("span", null, `장면 ${i + 1}`), el("span", null, it.source));
       const audio = el("audio", { preload: "none", src: it.src });
+      const row = el("div", { class: "vrow" });
       const play = el("button", { class: "play", type: "button" }, "▶ 듣기");
       const prog = el("div", { class: "progress" }); const bar = el("div"); prog.appendChild(bar);
-      const answers = el("div", { class: "answers" });
       const bHold = el("button", { type: "button", disabled: "" }, "이어 말한다 (hold)");
       const bEnd = el("button", { type: "button", disabled: "" }, "끝났다 (eot)");
-      answers.append(bHold, bEnd);
+      const answers = el("div", { class: "answers" }); answers.append(bHold, bEnd);
+      row.append(play, answers);
       const reveal = el("div", { class: "reveal" });
+      const models = el("div", { class: "models", hidden: "" });
       let done = false;
       audio.addEventListener("timeupdate", () => {
         bar.style.width = Math.min(100, audio.currentTime / it.duration * 100) + "%";
-        if (!done && audio.currentTime >= it.stop_at) {
-          audio.pause();
-          bHold.disabled = false; bEnd.disabled = false;
-          play.textContent = "↺ 다시 듣기";
-        }
+        if (!done && audio.currentTime >= it.stop_at) { audio.pause(); bHold.disabled = false; bEnd.disabled = false; play.textContent = "↺ 다시 듣기"; }
       });
-      play.addEventListener("click", () => { if (!done) audio.currentTime = 0; audio.play(); });
+      play.addEventListener("click", () => { if (!done) audio.currentTime = 0; audio.play().catch(() => {}); });
       const answer = (guess) => {
         if (done) return;
-        done = true;
-        bHold.disabled = true; bEnd.disabled = true;
+        done = true; bHold.disabled = true; bEnd.disabled = true;
         const right = guess === it.answer;
-        score.done += 1; if (right) score.right += 1; updateScore();
-        reveal.replaceChildren();
-        reveal.appendChild(el("span", { class: right ? "ok" : "no" }, right ? "정답! " : "아쉽네요. "));
-        reveal.appendChild(document.createTextNode(it.answer === "hold"
-          ? `이 사람은 ${it.pause_s.toFixed(1)}초 쉬고 다시 말을 이었습니다.` : "여기서 말차례가 끝났습니다."));
-        if (it.note) reveal.appendChild(el("div", { class: "text" }, it.note));
-        audio.play();
-        play.textContent = "↺ 처음부터";
+        score.done += 1; if (right) score.right += 1;
+        scoreEl.textContent = `${items.length}개 중 ${score.done}개 풀이 · ${score.right}개 정답`;
+        reveal.replaceChildren(el("span", { class: right ? "ok" : "no" }, right ? "정답 · " : "오답 · "),
+          document.createTextNode(it.answer === "hold" ? `${it.pause}초 쉬고 다시 말함 (hold)` : "여기서 말차례 끝 (eot)"),
+          el("div", { class: "why" }, it.why), el("div", { class: "text" }, it.text + (it.video ? ` · YouTube ${it.video}` : "")));
+        models.hidden = false;
+        audio.play().catch(() => {}); play.textContent = "↺ 처음부터";
       };
       bHold.addEventListener("click", () => answer("hold"));
       bEnd.addEventListener("click", () => answer("eot"));
-      card.append(head, audio, play, prog, answers, reveal);
+      models.appendChild(axisRow(it));
+      it.models.forEach((m) => models.appendChild(modelRow(m, it)));
+      card.append(head, audio, row, prog, reveal, models);
       box.appendChild(card);
     });
   }
@@ -389,9 +418,10 @@
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderChips(); renderCurve(); });
   }).catch((e) => {
     console.error(e);
-    document.querySelector("#lb-table tbody").innerHTML = '<tr><td colspan="12">leaderboard.json을 불러오지 못했습니다. 로컬에서는 <code>python -m http.server --directory site</code>로 여세요.</td></tr>';
+    document.querySelector("#lb-table tbody").innerHTML = '<tr><td colspan="9">leaderboard.json을 불러오지 못했습니다. 로컬에서는 <code>python -m http.server --directory site</code>로 여세요.</td></tr>';
   });
-  fetch("listen.json", { cache: "no-cache" }).then((r) => r.json()).then((items) => { renderQuiz(items); rescroll(); }).catch(() => {
-    document.getElementById("quiz").textContent = "들어 보기 자료(listen.json)가 아직 없습니다.";
+  fetch("viewer.json", { cache: "no-cache" }).then((r) => r.json()).then((items) => { renderViewer(items); rescroll(); }).catch((e) => {
+    console.error(e);
+    document.getElementById("quiz").textContent = "들어 보기 자료(viewer.json)를 불러오지 못했습니다.";
   });
 })();

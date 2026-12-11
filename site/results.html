@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>참가 결과: Smart Turn KO v4 fine-tuning</title>
+<meta name="description" content="한국어 말차례 종료 리더보드 참가 결과: Smart Turn fine-tuning, 모델 종류별 분석, 데이터 고찰">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='12' width='9' height='8' rx='2' fill='%23257de0'/%3E%3Crect x='14' y='12' width='5' height='8' fill='%23f47230' opacity='.5'/%3E%3Crect x='21' y='12' width='9' height='8' rx='2' fill='%23257de0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="index.html">← 리더보드 <span class="brand-sub">참가 결과</span></a>
+    <nav aria-label="섹션">
+      <a href="#start">출발점</a>
+      <a href="#finetune">Fine-tuning</a>
+      <a href="#types">모델 종류별 분석</a>
+      <a href="#data">데이터 고찰</a>
+      <a href="#next">한계와 향후 과제</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <p class="eyebrow">리더보드 참가 결과 · 중립적인 순위표는 <a href="index.html">리더보드</a>에</p>
+    <h1>Smart Turn을 한국어로 fine-tuning하면 나아질까?</h1>
+    <ul class="brief">
+      <li>Validation: 734 → 691ms로 빨라짐</li>
+      <li>Test(미리 정한 판단 기준): 앞설 확률 75.9% → <strong>개선으로 보지 않음</strong></li>
+      <li>대신 찾은 것: 모델 종류(Point · Streaming · 텍스트)마다 놓치는 쉼이 다르고, 정답 자체가 애매한 쉼이 많음</li>
+    </ul>
+  </section>
+
+  <section id="start" class="wrap">
+    <h2>1. 출발점: Smart Turn이 약한 쉼</h2>
+    <div class="table-scroll">
+      <table class="plain">
+        <thead><tr><th>Hold type (Validation)</th><th class="num">n</th><th class="num">Smart Turn AUC</th><th class="num">LiveKit v1.1 AUC</th><th class="num">Lat@5% if fixed</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Final ending</strong></td><td class="num">106</td><td class="num"><strong>0.70</strong></td><td class="num">0.94</td><td class="num">586ms</td></tr>
+          <tr><td><strong>Number/spelling</strong></td><td class="num">54</td><td class="num"><strong>0.78</strong></td><td class="num">0.99</td><td class="num">726ms</td></tr>
+          <tr><td>Connective ending</td><td class="num">66</td><td class="num">0.94</td><td class="num">1.00</td><td class="num">734ms</td></tr>
+          <tr><td>Final ending + number</td><td class="num">160</td><td class="num"></td><td class="num"></td><td class="num"><strong>463ms</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="brief">
+      <li>가장 큰 약점: 문장은 끝났는데 같은 사람이 이어 말하는 쉼, 그다음 숫자 나눠 부르기</li>
+      <li>목표: 이 두 유형을 겨냥한 학습 데이터로 fine-tuning (원래 734ms)</li>
+    </ul>
+  </section>
+
+  <section id="train" class="wrap">
+    <h2>2. 학습 데이터 (Train)</h2>
+    <div class="pipe-card">
+      <svg viewBox="0 0 1000 112" class="pipe" role="img" aria-label="KLUE-WoS 대화 텍스트에서 Gemini 대본, Qwen3-TTS 합성을 거쳐 학습 말차례를 만드는 과정">
+        <defs><marker id="pa2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+        <g class="pb"><rect x="10" y="24" width="210" height="64" rx="8"/><text x="115" y="52">KLUE-WoS</text><text x="115" y="72" class="ps">공개 대화 텍스트</text></g>
+        <g class="pb hi"><rect x="270" y="24" width="210" height="64" rx="8"/><text x="375" y="52">Gemini 대본</text><text x="375" y="72" class="ps">약점 유형 4가지 · 1,465개</text></g>
+        <g class="pb hi"><rect x="530" y="24" width="210" height="64" rx="8"/><text x="635" y="52">Qwen3-TTS</text><text x="635" y="72" class="ps">문장 전체를 한 번에 읽힘</text></g>
+        <g class="pb"><rect x="790" y="24" width="200" height="64" rx="8"/><text x="890" y="52">학습 말차례</text><text x="890" y="72" class="ps">2,268개 (음성 비공개)</text></g>
+        <line x1="222" y1="56" x2="266" y2="56" class="pa" marker-end="url(#pa2)"/>
+        <line x1="482" y1="56" x2="526" y2="56" class="pa" marker-end="url(#pa2)"/>
+        <line x1="742" y1="56" x2="786" y2="56" class="pa" marker-end="url(#pa2)"/>
+      </svg>
+    </div>
+    <div class="table-scroll" style="margin-top:14px">
+      <table class="plain">
+        <thead><tr><th>Script type</th><th>Example</th><th class="num">Target</th><th class="num">Scripts</th></tr></thead>
+        <tbody>
+          <tr><td>Continue after final ending (hold)</td><td>"예약할게요. / 아 그리고 두 명이요"</td><td class="num">40%</td><td class="num">582</td></tr>
+          <tr><td>Number dictation (hold)</td><td>"공일공 / 일이삼사 / 오육칠팔"</td><td class="num">25%</td><td class="num">372</td></tr>
+          <tr><td>Short closing (eot)</td><td>"네, 그걸로 할게요."</td><td class="num">20%</td><td class="num">295</td></tr>
+          <tr><td>Connective / filler (hold)</td><td>"그러니까 / 음 / 내일 저녁에"</td><td class="num">15%</td><td class="num">225</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="brief">
+      <li>억양 확인: 쉼 직전 300ms 음높이, hold 앞 +0.36 반음 · eot 앞 −1.56 반음</li>
+      <li>증류 0.3: 원래 모델의 예측을 섞어 원래 실력 유지 (증류 0이면 721ms로 나빠짐)</li>
+    </ul>
+  </section>
+
+  <section id="finetune" class="wrap">
+    <h2>3. Fine-tuning 결과</h2>
+    <div class="table-scroll">
+      <table class="plain">
+        <thead><tr><th>Model</th><th class="num">Validation Lat@5%</th><th class="num">Test Lat@5%</th><th class="num">P(better than Smart Turn), Validation</th><th class="num">P(better than Smart Turn), Test</th></tr></thead>
+        <tbody>
+          <tr><td>Smart Turn v3.2</td><td class="num">734ms</td><td class="num">2,356ms</td><td class="num">–</td><td class="num">–</td></tr>
+          <tr><td>Fine-tuned, step 345</td><td class="num">691ms</td><td class="num">2,170ms</td><td class="num">96.9%</td><td class="num"><strong>75.9%</strong></td></tr>
+          <tr><td>Fine-tuned, step 690 (rule pick)</td><td class="num">700ms</td><td class="num">2,292ms</td><td class="num">99.3%</td><td class="num"><strong>76.4%</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="brief">
+      <li>개선 기준: Test에서 앞설 확률 ≥ 95% (결과 보기 전에 정함) → 미달</li>
+      <li>Validation 점수는 체크포인트를 Validation으로 골라서 낙관적</li>
+      <li>step 345는 동점 규칙을 놓쳐 고른 것 → 규칙대로 고른 step 690도 공개, 결론 같음</li>
+    </ul>
+    <h3>추가 실험: 데이터 양과 대본 유형</h3>
+    <div class="table-scroll">
+      <table class="plain">
+        <thead><tr><th>Run</th><th class="num">Turns</th><th class="num">Validation Lat@5% (best)</th></tr></thead>
+        <tbody>
+          <tr><td>Full</td><td class="num">2,268</td><td class="num">691ms</td></tr>
+          <tr><td>25% data</td><td class="num">567</td><td class="num">696ms</td></tr>
+          <tr><td>50% data</td><td class="num">1,134</td><td class="num">707ms</td></tr>
+          <tr><td>No continue-after-final</td><td class="num">1,275</td><td class="num">686ms</td></tr>
+          <tr><td>No number dictation</td><td class="num">1,841</td><td class="num">711ms</td></tr>
+          <tr><td>No short closing</td><td class="num">1,772</td><td class="num">712ms</td></tr>
+          <tr><td>No connective / filler</td><td class="num">1,916</td><td class="num">707ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="brief">
+      <li>모두 686~712ms → 데이터 양·유형으로는 구분되지 않음 (Test에서는 채점하지 않음)</li>
+    </ul>
+  </section>
+
+  <section id="types" class="wrap">
+    <h2>4. 모델 종류별 분석</h2>
+    <ul class="brief small">
+      <li>모든 쉼에 각 모델의 Lat@5% 규칙을 평가기와 똑같이 적용해 쉼마다 판단을 계산 (공식 False cutoff·Latency와 일치 확인)</li>
+    </ul>
+    <h3>eot를 점수로 알아챈 비율 (timeout 전에 응답)</h3>
+    <div class="table-scroll">
+      <table class="plain">
+        <thead><tr><th>Model</th><th>Decision</th><th class="num">Validation</th><th class="num">Test</th></tr></thead>
+        <tbody id="detect-body"></tbody>
+      </table>
+    </div>
+    <ul class="brief">
+      <li>Test에서 Point 모델은 eot 대부분을 timeout까지 기다림 (Smart Turn 6%)</li>
+      <li>Streaming 모델은 절반 가까이 점수로 알아챔 (SAVA 43%, VAP 48%)</li>
+    </ul>
+
+    <h3>두 모델 중 한쪽만 맞힌 쉼</h3>
+    <div class="table-scroll">
+      <table class="plain">
+        <thead><tr><th>Comparison</th><th>Set</th><th>Finding</th></tr></thead>
+        <tbody>
+          <tr><td>Fine-tuned vs Smart Turn</td><td>Validation hold</td><td>고친 7 · 새로 끊은 7 (Number: 고친 4 · 끊은 0 / Final ending: 고친 2 · 끊은 5)</td></tr>
+          <tr><td>Fine-tuned vs Smart Turn</td><td>Test eot</td><td>Fine-tuned만 알아챔 69 · Smart Turn만 6</td></tr>
+          <tr><td>SAVA vs Smart Turn</td><td>Test eot</td><td>SAVA만 알아챔 153 · Smart Turn만 7</td></tr>
+          <tr><td>LiveKit v1.1 (text) vs Smart Turn (audio)</td><td>Validation hold</td><td>Final ending: LiveKit만 끊음 10 · Smart Turn만 6 / Number: LiveKit만 1 · Smart Turn만 6</td></tr>
+          <tr><td>All models</td><td>Test eot</td><td>어떤 모델도 알아채지 못함 92 / 400 (23%)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="brief">
+      <li><strong>Fine-tuning:</strong> 숫자 쉼은 고쳤지만, 가장 큰 약점(문장 끝 뒤 hold)은 오히려 더 끊음 → 목표의 절반만 달성</li>
+      <li><strong>Point vs Streaming:</strong> 일상 대화에서는 쉼 직후 한 번의 판단으로는 부족, 쉼 동안 계속 보는 쪽이 유리</li>
+      <li><strong>텍스트 vs 음성:</strong> 각 규칙에서 텍스트 모델은 문장 끝 뒤 hold를, 음성 모델은 숫자 쉼을 더 끊음 → 서로 보완 가능</li>
+      <li>장면으로 듣기: <a href="index.html#listen">리더보드 · 들어 보기</a> (장면 1, 2, 4, 5)</li>
+    </ul>
+  </section>
+
+  <section id="data" class="wrap">
+    <h2>5. 데이터 고찰: 정답은 얼마나 확실한가</h2>
+    <h3>우리 정답의 성격</h3>
+    <ul class="brief">
+      <li>정답 = <strong>실제로 일어난 일 하나</strong>: 그 뒤 같은 사람이 말했으면 hold, 아니면 eot</li>
+      <li>Validation: 원 제작자 라벨 · Test: AI(Gemini) 한 번의 판정, 사람 확인·일치도 없음</li>
+      <li>그런데 "응답해도 자연스러운 지점"은 하나가 아님 → hold로 잡힌 쉼 중 일부는 응답해도 괜찮았을 수 있음</li>
+    </ul>
+    <h3>결과에서 보이는 흔적</h3>
+    <ul class="brief">
+      <li>"…정말 죄송합니다. [쉼] 혹시 이번 주…" (장면 2): 정답은 hold지만, 상담원이 "네"라고 받아도 어색하지 않은 지점</li>
+      <li>Test eot의 23%는 어떤 모델도 못 알아챔 → 정말 어려운 쉼인지, 정답이 애매한 쉼인지 지금 데이터로는 구분 불가</li>
+      <li>→ 지표 차이 일부는 모델이 아니라 정답의 애매함에서 왔을 수 있음</li>
+    </ul>
+    <h3>최근 연구는 어떻게 다루나</h3>
+    <div class="table-scroll">
+      <table class="plain">
+        <thead><tr><th>Approach</th><th>Example</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Multiple annotators + consensus</td><td><a href="https://arxiv.org/abs/2608.25218">TurnBench</a> (2026)</td><td>3 annotators; score only spans where ≥ 2 agree on label and timing (Fleiss' κ 0.78)</td></tr>
+          <tr><td>Distribution, not one label</td><td><a href="https://aclanthology.org/2026.sigdial-1.2.pdf">SIGDIAL 2026</a></td><td>Treat the observed outcome as one of several plausible ones; evaluate predicted distributions</td></tr>
+          <tr><td>Actual vs potential turn ends</td><td><a href="https://www.isca-archive.org/interspeech_2019/razavi19_interspeech.pdf">Razavi et al.</a> (2019)</td><td>Separate real transitions from points where a transition would also be valid</td></tr>
+          <tr><td>Clear annotation question</td><td><a href="https://deepgram.com/learn/evaluating-end-of-turn-detection-models">Deepgram</a></td><td>"Could an agent naturally start speaking here?"; "end-of-thought" wording confused annotators</td></tr>
+          <tr><td>Model as judge</td><td><a href="https://arxiv.org/abs/2503.01174">Talking Turns</a> (2025)</td><td>A turn-taking model trained on human conversation judges timing, since human judgments are costly</td></tr>
+          <tr><td>State single-annotator limits</td><td><a href="https://arxiv.org/abs/2609.29371">BanglaTurn</a> (2026)</td><td>One annotator checked all labels, so agreement cannot be reported</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="next" class="wrap">
+    <h2>6. 한계와 향후 과제</h2>
+    <h3>한계</h3>
+    <ul class="brief">
+      <li>Test 정답은 AI 단일 판정 (사람 확인·일치도 없음)</li>
+      <li>Test에서 Point 모델이 모두 timeout 근처라, 이들끼리의 차이를 가리기 어려움</li>
+      <li>학습 데이터는 전부 TTS (실제 머뭇거림·잡음 없음)</li>
+      <li>쉼 유형 태그는 자동 분류 · ultraVAD는 메모리 부족으로 Test 미실행</li>
+    </ul>
+    <h3>향후 과제</h3>
+    <ul class="brief">
+      <li><strong>정답 신뢰도:</strong> Test 표본을 2~3명이 라벨링 → 일치도(κ) 측정 → 합의 구간만으로 다시 채점 (TurnBench 방식)</li>
+      <li><strong>허용 구간 평가:</strong> "응답해도 되는 지점"을 함께 표시해, 그 지점의 응답은 False cutoff로 세지 않기</li>
+      <li><strong>Streaming fine-tuning:</strong> 쉼 동안 여러 시점에서 판단하도록 학습해 SAVA처럼 버티는지 확인</li>
+      <li><strong>실제 일상 대화로 학습:</strong> Test와 겹치지 않는 영상으로 학습 데이터 만들기</li>
+      <li><strong>텍스트 + 음성:</strong> 서로 다른 쉼을 놓치므로 두 단서를 합친 모델</li>
+      <li><strong>사람이 녹음한 Test:</strong> 사람이 AI와 대화하며 녹음하고 직접 라벨링</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap"><a href="index.html">리더보드</a> · <a href="https://huggingface.co/gimghoon/smart-turn-ko-v4">Fine-tuned 모델</a> · <a href="https://huggingface.co/datasets/gimghoon/ko-eot-bench-test">Test 데이터셋</a> · <a href="https://github.com/gimghoon/speech_leaderboard">코드 (GitHub)</a></div>
+</footer>
+<script>
+fetch("analysis.json", { cache: "no-cache" }).then((r) => r.json()).then((a) => {
+  const dec = { "Smart Turn v3.2": "Point", "Fine-tuned (KO)": "Point", "LiveKit v1.1": "Point", "LiveKit v1.1-mini": "Point", "Inworld SAVA": "Streaming", "VAP": "Streaming", "Gemini Live": "Binary" };
+  const pct = (v) => v == null ? "–" : (v * 100).toFixed(1) + "%";
+  const body = document.getElementById("detect-body");
+  Object.keys(dec).forEach((m) => {
+    const v = a.validation.models[m], t = a.test.models[m];
+    if (!v && !t) return;
+    const tr = document.createElement("tr");
+    [m, dec[m], pct(v && v.eot_detect_rate), pct(t && t.eot_detect_rate)].forEach((c, i) => {
+      const td = document.createElement("td"); td.textContent = c; if (i > 1) td.className = "num"; tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+});
+</script>
+</body>
+</html>

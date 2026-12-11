@@ -6,7 +6,7 @@
 <title>한국어 말차례 종료 판단 리더보드</title>
 <meta name="description" content="한국어 음성 대화에서 사용자의 멈춤을 기다리고, 말이 끝나면 빨리 알아차리는지 평가하는 공개 리더보드">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='12' width='9' height='8' rx='2' fill='%23257de0'/%3E%3Crect x='14' y='12' width='5' height='8' fill='%23f47230' opacity='.5'/%3E%3Crect x='21' y='12' width='9' height='8' rx='2' fill='%23257de0'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="site-header">
@@ -15,11 +15,12 @@
     <nav aria-label="섹션">
       <a href="#leaderboard">리더보드</a>
       <a href="#task">과제</a>
-      <a href="#data">데이터</a>
       <a href="#evaluation">평가</a>
+      <a href="#data">데이터</a>
       <a href="#baselines">비교 모델</a>
       <a href="#listen">들어 보기</a>
       <a href="#submit">모델 추가</a>
+      <a href="results.html">참가 결과</a>
     </nav>
   </div>
 </header>
@@ -32,116 +33,110 @@
       이 리더보드는 <a href="https://github.com/livekit/eot-bench">LiveKit eot-bench</a>와 같은 방법으로, 한국어 음성에서 <strong>멈춤(hold)은 기다리고 말차례 종료(eot)는 빨리 알아차리는지</strong>를 공개 모델, 상용 STT, frontier 음성 에이전트까지 같은 조건에서 비교합니다.</p>
     <div class="hero-facts">
       <div class="fact"><span class="fact-label">주 순위</span><span class="fact-value">Validation Lat@5%</span><span class="fact-note">hold를 끊는 비율 5% 이하에서 가장 짧은 평균 응답 지연</span></div>
-      <div class="fact"><span class="fact-label">평가 세트</span><span class="fact-value">377 + 400</span><span class="fact-note">eot-bench 한국어 전체 · 공개 음성을 AI로 가공한 Test</span></div>
+      <div class="fact"><span class="fact-label">평가 세트</span><span class="fact-value">Validation 377 · Test 400</span><span class="fact-note">Validation: eot-bench 한국어 전체(상담 통화) · Test: 유튜브 일상 대화를 AI로 라벨링</span></div>
       <div class="fact"><span class="fact-label">평가기</span><span class="fact-value">eot-bench fork</span><span class="fact-note">점수 계산은 원본 그대로, 신뢰구간·한국어 분석만 추가</span></div>
     </div>
   </section>
 
   <section id="leaderboard" class="wrap">
     <h2>리더보드</h2>
-    <p class="section-note">순위는 <strong>Validation(eot-bench 한국어 377개)의 Lat@5%</strong>로 매깁니다(낮을수록 좋음). 괄호 안은 말차례 단위 bootstrap 95% 신뢰구간이고,
-      바로 아래 순위와 짝지은 비교에서 앞설 확률이 95% 미만이면 "차이 불확실"로 표시합니다. 열 제목을 누르면 그 열로 정렬합니다.</p>
-    <p class="section-note"><strong>Test 결과 요약:</strong> 유튜브 일상 대화로 만든 Test에서는 모든 모델이 크게 느려집니다(Lat@5% 1.9~2.5초).
-      쉼 0.2초 시점 점수 하나로 판단하는 모델(Smart Turn, 미세조정 모델)은 침묵 규칙과 거의 같고(AUC 0.57~0.59, Validation의 Smart Turn은 0.84),
-      쉼이 이어지는 동안 계속 판단을 고치는 스트리밍 모델이 가장 잘 버팁니다: <strong>Inworld SAVA 1,900 ms</strong>(Smart Turn보다 앞설 확률 96.9%), VAP 2,091 ms.
-      일상 대화에서는 완결된 문장 뒤에 잠깐 쉬고 이어 말하는 경우가 많아 쉼 직후의 소리만으로는 말차례 끝과 구분되지 않습니다.
-      배경음이 조용한 말차례나 앞뒤 목소리가 확실히 다른 말차례만 골라도 결과는 같았고, 늘인 eot 구간의 배경음이 스트리밍 모델에 단서가 되지 않는 것도 확인했습니다.
-      ultraVAD(8B)는 쓸 수 있던 실행 환경(T4, 메모리 12 GB)에 올라가지 않아 Test에서 돌리지 못했습니다.</p>
+    <ul class="brief">
+      <li>순위: Validation Lat@5% (낮을수록 좋음)</li>
+      <li>[ ] = 95% CI</li>
+    </ul>
+    <h3>Test 결과 요약</h3>
+    <ul class="brief">
+      <li>Test(유튜브 일상 대화): 모든 모델 Lat@5% 1.9~2.5s</li>
+      <li>쉼 직후 한 번만 판단(Point) → VAD 수준</li>
+      <li>쉼 동안 계속 판단(Streaming) → 가장 잘 버팀 (SAVA 1,900ms)</li>
+      <li>원인 아님: 배경음 · 화자 분리 · 늘인 eot</li>
+    </ul>
     <div class="table-scroll">
       <table class="lb" id="lb-table">
         <thead>
           <tr>
             <th scope="col" class="num">#</th>
-            <th scope="col">모델</th>
-            <th scope="col">종류</th>
+            <th scope="col">Model</th>
+            <th scope="col">Type</th>
+            <th scope="col">Decision</th>
             <th scope="col" tabindex="0" class="num sortable" data-key="validation:lat@5%" aria-sort="ascending">Lat@5%</th>
-            <th scope="col" tabindex="0" class="num sortable" data-key="validation:lat@2%">Lat@2%</th>
             <th scope="col" tabindex="0" class="num sortable" data-key="validation:lat@10%">Lat@10%</th>
-            <th scope="col" tabindex="0" class="num sortable" data-key="validation:fcr@300ms">끊음<br>@300ms</th>
-            <th scope="col" tabindex="0" class="num sortable" data-key="validation:fcr@600ms">끊음<br>@600ms</th>
-            <th scope="col" tabindex="0" class="num sortable" data-key="validation:p90">p90 지연<br><span class="th-sub">Lat@5% 규칙</span></th>
-            <th scope="col" tabindex="0" class="num sortable" data-key="validation:turn">말차례 끊음<br><span class="th-sub">Lat@5% 규칙</span></th>
-            <th scope="col" class="num">Test<br>Lat@5%</th>
-            <th scope="col">측정</th>
+            <th scope="col" tabindex="0" class="num sortable" data-key="validation:fcr@600ms">False cutoff<br>@600ms</th>
+            <th scope="col" tabindex="0" class="num sortable" data-key="test:lat@5%">Test<br>Lat@5%</th>
+            <th scope="col">Measured by</th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
     </div>
     <p class="table-foot" id="lb-foot"></p>
-    <ul class="group-legend">
-      <li><span class="kind k-rule">규칙</span> 침묵 시간만 봄</li>
-      <li><span class="kind k-open">공개 모델</span> 가중치가 공개된 말차례 판단 모델</li>
-      <li><span class="kind k-stt">상용 STT</span> 스트리밍 음성인식의 말차례 종료 신호</li>
-      <li><span class="kind k-frontier">Frontier</span> 음성 대화 에이전트(OpenAI Realtime, Gemini Live)</li>
-      <li><span class="kind k-finetune">미세조정</span> 우리가 한국어로 미세조정한 모델 (예정)</li>
+    <ul class="brief small">
+      <li>LiveKit: LiveKit이 올린 예측을 다시 채점</li>
+      <li>Ours: 직접 실행 (Test는 전부)</li>
+      <li>Test "–": 미실행 (API 키·상용), ultraVAD는 메모리 부족</li>
     </ul>
-    <p class="section-note"><strong>측정:</strong> "LiveKit 공개"는 LiveKit이 eot-bench에 올린 예측을 우리 평가기로 다시 채점한 것입니다. "우리"는 같은 방식으로 우리가 직접 API를 돌린 것입니다.
-      Gemini Live는 2026-12-09 측정 기록을 그대로 변환했습니다.</p>
 
     <figure class="chart-card wide">
       <figcaption>
-        <span class="chart-title">끊음 비율–응답 지연 곡선 (Validation)</span>
-        <span class="chart-sub">판단 규칙 5,454개 중, 각 평균 지연에서 도달할 수 있는 가장 낮은 hold 끊음 비율입니다. 왼쪽 아래일수록 좋고, 점은 각 모델의 Lat@5% 지점입니다. 세로축은 30%까지만 그립니다. 모델 이름을 눌러 켜고 끕니다(최대 6개).</span>
+        <span class="chart-title">False cutoff – latency (Validation)</span>
+        <span class="chart-sub">왼쪽 아래일수록 좋음 · 점 = Lat@5%</span>
       </figcaption>
       <div class="chips" id="curve-chips" role="group" aria-label="곡선에 표시할 모델"></div>
       <p class="limit" id="curve-limit" aria-live="polite"></p>
-      <div class="chart" id="curve-chart" role="img" aria-label="모델별 끊음 비율–응답 지연 곡선"></div>
-      <details class="table-view"><summary>모든 모델을 표로 보기</summary><div id="curve-table"></div></details>
+      <div class="chart" id="curve-chart" role="img" aria-label="모델별 False cutoff–latency 곡선"></div>
+      <details class="table-view"><summary>표로 보기</summary><div id="curve-table"></div></details>
     </figure>
 
-    <h3 id="breakdown">대표 규칙(Lat@5%)에서 어디서 끊는가</h3>
-    <p class="section-note">각 모델의 Lat@5% 판단 규칙을 고정하고, hold를 끊은 비율을 멈춤 길이별·쉼 유형별로 나눴습니다. n이 작은 칸(1초 이상 멈춤, 필러)은 몇 개만 달라져도 크게 움직입니다.</p>
-    <div class="chart-grid stack">
-      <figure class="chart-card">
-        <figcaption><span class="chart-title">멈춤 길이별 hold 끊음 비율</span><span class="chart-sub">낮을수록 좋습니다.</span></figcaption>
-        <div class="table-scroll inner" id="pause-table"></div>
-      </figure>
-      <figure class="chart-card">
-        <figcaption><span class="chart-title">쉼 직전 단어 유형별 hold 끊음 비율</span>
-          <span class="chart-sub">쉼 직전 단어의 어미로 자동 분류했습니다. 사람 확인 전이라 참고용입니다.</span></figcaption>
-        <div class="table-scroll inner" id="tag-table"></div>
-      </figure>
-    </div>
+    <figure class="chart-card wide">
+      <figcaption><span class="chart-title">False cutoff by pause type (Lat@5% policy)</span>
+        <span class="chart-sub">자동 분류 (사람 확인 전)</span></figcaption>
+      <div class="table-scroll inner" id="tag-table"></div>
+    </figure>
 
-    <h3 id="binary">0/1로만 답하는 모델의 실제 행동</h3>
-    <p class="section-note">상용 STT와 frontier 에이전트는 확률 대신 "끝났다" 신호 하나만 냅니다. 이런 모델은 판단 규칙 탐색이 사실상 의미가 없어서, 신호를 낸 순간을 그대로 응답 시점으로 본 결과를 따로 보입니다.</p>
+    <h3 id="binary">0/1 신호 모델</h3>
     <div class="table-scroll" id="binary-table"></div>
-    <p class="table-foot" id="binary-note"></p>
   </section>
 
   <section id="task" class="wrap">
     <h2>과제</h2>
-    <div class="two-col">
-      <div>
-        <p>입력은 한 사람의 말차례 음성 하나입니다. 말차례 안의 <strong>침묵 구간</strong>마다 정답이 있습니다.</p>
-        <ul>
-          <li><strong>hold</strong>: 마지막이 아닌 침묵. 같은 사람이 다시 말을 잇습니다. 0.2~5초 길이만 채점합니다.</li>
-          <li><strong>eot</strong>: 마지막 침묵. 여기서 말차례가 끝납니다.</li>
-        </ul>
-        <p>평가기는 침묵 구간 안에서 <strong>0.1초마다</strong> 모델의 <strong>"말이 끝났을 확률" p</strong>를 읽습니다. 모델은 그 시각까지의 음성(과거만)을 받고,
-          원하면 직전 상담원 발화와 0.5초 늦게 보이는 사용자 단어도 쓸 수 있습니다(eot-bench 규칙). API 모델은 음성을 실제 속도로 흘려보내고, 서버가 보낸 말 끝 신호의 시각을 씁니다.</p>
-        <p>문장이 문법적으로 끝났어도 같은 사람이 말을 이으면 그 사이는 hold입니다. "확인해 주셔서 감사합니다. <span class="pause">[쉼]</span> 혹시 오늘…" 같은 경우가 가장 어렵습니다.</p>
-      </div>
-      <div class="timeline-card" aria-hidden="true">
-        <svg viewBox="0 0 420 150" class="timeline">
-          <rect x="10" y="40" width="110" height="26" rx="4" class="tl-speech"/>
-          <rect x="120" y="40" width="60" height="26" class="tl-hold"/>
-          <rect x="180" y="40" width="120" height="26" rx="4" class="tl-speech"/>
-          <rect x="300" y="40" width="110" height="26" class="tl-eot"/>
-          <text x="65" y="30" class="tl-label" text-anchor="middle">말소리</text>
-          <text x="150" y="30" class="tl-label" text-anchor="middle">hold</text>
-          <text x="240" y="30" class="tl-label" text-anchor="middle">말소리</text>
-          <text x="355" y="30" class="tl-label" text-anchor="middle">eot</text>
-          <g class="tl-ticks">
-            <line x1="120" y1="72" x2="120" y2="82"/><line x1="132" y1="72" x2="132" y2="82"/><line x1="144" y1="72" x2="144" y2="82"/><line x1="156" y1="72" x2="156" y2="82"/><line x1="168" y1="72" x2="168" y2="82"/>
-            <line x1="300" y1="72" x2="300" y2="82"/><line x1="312" y1="72" x2="312" y2="82"/><line x1="324" y1="72" x2="324" y2="82"/><line x1="336" y1="72" x2="336" y2="82"/><line x1="348" y1="72" x2="348" y2="82"/><line x1="360" y1="72" x2="360" y2="82"/>
-          </g>
-          <text x="210" y="100" class="tl-note" text-anchor="middle">눈금 = 0.1초마다 모델 호출</text>
-          <text x="150" y="128" class="tl-note" text-anchor="middle">여기서 응답하면 끊음</text>
-          <text x="355" y="128" class="tl-note" text-anchor="middle">빨리 응답할수록 좋음</text>
-        </svg>
-      </div>
+    <div class="task-grid">
+      <ul class="brief">
+        <li><strong>Input:</strong> 한 사람의 말차례 음성 (그 시점까지의 음성만)</li>
+        <li><strong>hold:</strong> 같은 사람이 이어 말함 → 그 전에 응답하면 <strong>False cutoff</strong></li>
+        <li><strong>eot:</strong> 말차례 끝 → 응답까지 걸린 시간 = <strong>Latency</strong></li>
+        <li><strong>규칙:</strong> 최소 action_delay 대기 → p ≥ threshold이면 응답 → 늦어도 timeout</li>
+        <li><strong>Lat@5%:</strong> False cutoff ≤ 5%인 규칙 중 가장 짧은 평균 Latency</li>
+        <li><strong>가장 어려운 경우:</strong> 문장은 끝났는데 hold<br>"확인해 주셔서 감사합니다. <span class="pause">[쉼]</span> 혹시 오늘…"</li>
+      </ul>
+      <figure class="chart-card demo" id="policy-demo" aria-label="한 말차례에 판단 규칙을 적용해 보는 예시"></figure>
+    </div>
+  </section>
+
+  <section id="evaluation" class="wrap">
+    <h2>평가</h2>
+    <div class="pipe-card">
+      <svg viewBox="0 0 1000 112" class="pipe" role="img" aria-label="음성에서 어댑터, 확률, 평가기를 거쳐 지표가 나오는 평가 과정">
+        <defs><marker id="pipe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+        <g class="pb"><rect x="10" y="24" width="150" height="64" rx="8"/><text x="85" y="52">음성</text><text x="85" y="72" class="ps">말차례 하나</text></g>
+        <g class="pb hi"><rect x="207" y="24" width="190" height="64" rx="8"/><text x="302" y="52">Adapter</text><text x="302" y="72" class="ps">Point · Streaming · Binary</text></g>
+        <g class="pb"><rect x="444" y="24" width="160" height="64" rx="8"/><text x="524" y="52">p 또는 0/1</text><text x="524" y="72" class="ps">쉼 동안 0.1초마다</text></g>
+        <g class="pb hi"><rect x="651" y="24" width="160" height="64" rx="8"/><text x="731" y="52">평가기</text><text x="731" y="72" class="ps">규칙 5,454개</text></g>
+        <g class="pb"><rect x="858" y="24" width="132" height="64" rx="8"/><text x="924" y="52">지표</text><text x="924" y="72" class="ps">Lat@5% …</text></g>
+        <line x1="162" y1="56" x2="203" y2="56" class="pa" marker-end="url(#pipe-arrow)"/>
+        <line x1="399" y1="56" x2="440" y2="56" class="pa" marker-end="url(#pipe-arrow)"/>
+        <line x1="606" y1="56" x2="647" y2="56" class="pa" marker-end="url(#pipe-arrow)"/>
+        <line x1="813" y1="56" x2="854" y2="56" class="pa" marker-end="url(#pipe-arrow)"/>
+      </svg>
+    </div>
+    <div class="table-scroll" style="margin-top:14px">
+      <table class="plain">
+        <thead><tr><th>Metric</th><th>Definition</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Lat@5%</strong></td><td>Min mean latency with false cutoff ≤ 5%</td></tr>
+          <tr><td>Lat@10%</td><td>Same, false cutoff ≤ 10%</td></tr>
+          <tr><td>False cutoff @600ms</td><td>Min false cutoff rate with mean latency ≤ 600ms</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
@@ -149,122 +144,90 @@
     <h2>데이터</h2>
     <div class="table-scroll">
       <table class="plain">
-        <thead><tr><th>세트</th><th>출처</th><th class="num">말차례</th><th>정답</th><th>용도</th></tr></thead>
+        <thead><tr><th>Set</th><th>Source</th><th class="num">Turns</th><th>Labels</th><th>Use</th></tr></thead>
         <tbody>
-          <tr><td><strong>Validation</strong></td><td>LiveKit <a href="https://huggingface.co/datasets/livekit/eot-bench-data">eot-bench-data</a> <code>ko</code> 전체 (실제 상담 통화)</td><td class="num">377</td><td>원 제작자 라벨</td><td><strong>주 순위</strong>, 미세조정 체크포인트 선택</td></tr>
-          <tr><td>Test</td><td><a href="https://huggingface.co/datasets/gimghoon/ko-eot-bench-test">YODAS2 한국어 유튜브 대화</a> 82개 영상을 화자 분리·음성인식·Gemini 판정으로 가공 (사람 확인 없음)</td><td class="num">400</td><td>AI 라벨</td><td>미세조정 효과 판단 · 직접 돌린 모델만</td></tr>
-          <tr><td>Train</td><td>공개 대화 텍스트(KLUE-WoS) → Gemini 대본 1,465개 → Qwen3-TTS 목소리 복제 합성 (음성은 비공개)</td><td class="num">2,268</td><td>만든 방법이 곧 정답</td><td>Smart Turn v3.2 미세조정</td></tr>
+          <tr><td><strong>Validation</strong></td><td><a href="https://huggingface.co/datasets/livekit/eot-bench-data">eot-bench ko</a> (call center)</td><td class="num">377</td><td>Original authors</td><td>Ranking · checkpoint selection</td></tr>
+          <tr><td><strong>Test</strong></td><td>YouTube → diarization → Whisper → Gemini</td><td class="num"><a href="https://huggingface.co/datasets/gimghoon/ko-eot-bench-test">400</a></td><td>AI (no human check)</td><td>Fine-tuning verdict</td></tr>
         </tbody>
       </table>
     </div>
-    <ul class="notes">
-      <li><strong>Validation은 학습에 쓰지 않습니다.</strong> LiveKit 블로그처럼 검증용으로만 씁니다. 미세조정 모델은 Validation으로 체크포인트 하나만 고르고, 그 효과는 따로 만든 Test로 판단합니다.</li>
-      <li><strong>Test는 AI가 만든 정답입니다.</strong> 사람 확인 없이 만든다는 한계를 그대로 밝힙니다. 사람이 AI와 대화하며 녹음하고 직접 라벨링한 Test는 향후 과제입니다.</li>
-      <li><strong>쉼 유형 태그:</strong> Validation의 hold마다 쉼 직전 단어를 종결어미·연결어미·필러·숫자·철자·기타로 규칙 분류했습니다. 사람이 표본 70개를 확인하는 중입니다.</li>
-      <li><strong>라이선스:</strong> eot-bench-data는 CC BY 4.0입니다. 이 페이지의 음성 표본도 같은 라이선스로 출처를 밝혀 사용합니다.</li>
-    </ul>
-  </section>
-
-  <section id="evaluation" class="wrap">
-    <h2>평가</h2>
-    <p>점수 계산은 <a href="https://github.com/livekit/eot-bench">LiveKit eot-bench</a>의 <code>metrics.py</code>를 그대로 씁니다. 모델의 확률을 실제 응답 시점으로 바꾸는 판단 규칙을 평가기가 직접 탐색합니다.</p>
-    <div class="formula">응답 시점 = max(<var>d</var>, p가 처음 <var>θ</var>를 넘은 시각), 그 전에 <var>T</var>가 되면 <var>T</var></div>
-    <p class="section-note"><var>θ</var> 0.00~1.00(0.01 간격) × <var>d</var> 0.2~1.0초(0.1) × <var>T</var> 1.0~3.5초(0.5) = 판단 규칙 5,454개. hold는 0.2~5초 길이만 채점합니다.</p>
-    <div class="table-scroll">
-      <table class="plain">
-        <thead><tr><th>지표</th><th>뜻</th></tr></thead>
-        <tbody>
-          <tr><td><strong>Lat@5%</strong> (대표)</td><td>hold를 끊는 비율이 5% 이하인 규칙 중 가장 짧은 eot 평균 응답 지연</td></tr>
-          <tr><td>Lat@2% / Lat@10%</td><td>같은 방식, 끊는 비율 2% / 10% 이하</td></tr>
-          <tr><td>끊음@300ms / @600ms</td><td>평균 지연이 300 / 600ms 이하인 규칙 중 가장 낮은 hold 끊음 비율. "–"는 그 지연에 도달하는 규칙이 없다는 뜻</td></tr>
-          <tr><td>p90 지연</td><td>Lat@5% 규칙에서 eot 응답 지연의 90번째 백분위. 평균이 가리는 긴 꼬리</td></tr>
-          <tr><td>말차례 끊음</td><td>Lat@5% 규칙에서 hold를 하나라도 끊은 말차례의 비율. 사용자가 실제로 겪는 끊김</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <h3>신뢰도</h3>
-    <ul class="notes">
-      <li>모든 대표 지표에 말차례 단위 bootstrap 1,000회 95% 신뢰구간을 붙입니다. 각 재표본에서 판단 규칙도 다시 고르므로, 규칙 선택의 운까지 구간에 들어갑니다.</li>
-      <li>모든 모델이 같은 재표본을 쓰는 <strong>짝지은 bootstrap</strong>으로 "A가 B보다 나을 확률"을 계산합니다. 신뢰구간이 겹쳐도 짝지은 비교로는 차이가 확실할 수 있습니다.</li>
-    </ul>
-    <h3>평가기 검증</h3>
-    <p>fork는 원본 채점 코드를 바꾸지 않고 분석만 더했습니다. LiveKit이 올린 9개 모델의 한국어 예측을 다시 채점하면 판단 규칙 5,454개 모두에서 끊음 비율과 평균 지연이 원본과 같고,
-      대표 지표와 고른 규칙도 LiveKit 비교 보고서와 일치합니다. 침묵 규칙은 Lat@5% 900ms, Smart Turn v3.2는 734ms로 공개 수치와 같습니다.</p>
+    <ul class="brief small"><li>라이선스: eot-bench-data CC BY 4.0 · YODAS2 CC BY 4.0</li></ul>
   </section>
 
   <section id="baselines" class="wrap">
     <h2>비교 모델</h2>
-    <div class="cards">
-      <article class="card">
-        <h3><span class="kind k-rule">규칙</span> 침묵 규칙</h3>
-        <p>일정 시간 조용하면 응답합니다. 모든 모델이 넘어야 할 하한입니다.</p>
-      </article>
-      <article class="card">
-        <h3><span class="kind k-open">공개 모델</span> 6개</h3>
-        <p>LiveKit Turn Detector v1.1·v1.1-mini, Smart Turn v3.2, ultraVAD, VAP, Inworld SAVA. 예측은 LiveKit이 eot-bench에 공개한 것을 씁니다.</p>
-      </article>
-      <article class="card">
-        <h3><span class="kind k-stt">상용 STT</span> 2개</h3>
-        <p>Soniox, Gradium. 스트리밍 음성인식이 내는 말차례 종료 신호를 채점합니다(LiveKit 측정).</p>
-      </article>
-      <article class="card">
-        <h3><span class="kind k-frontier">Frontier</span> 2개</h3>
-        <p>OpenAI GPT Realtime 2(LiveKit 측정)와 Gemini Live(우리 측정). 턴 음성을 실제 속도로 흘려보내고, 서버 VAD가 "말이 끝났다"고 본 음성 위치를 응답 시점으로 씁니다.</p>
-      </article>
-      <article class="card">
-        <h3><span class="kind k-finetune">미세조정</span> <a href="https://huggingface.co/gimghoon/smart-turn-ko-v4">Smart Turn KO v4</a></h3>
-        <p>Smart Turn v3.2를 LLM 대본 + TTS 합성 데이터로 미세조정했습니다. 원래 모델보다 Test Lat@5%가 짧고, 짝지은 bootstrap에서 앞설 확률이 95% 이상일 때만 개선으로 봅니다.</p>
-        <p><strong>결과:</strong> Validation Lat@5% 734 → 691 ms(앞설 확률 96.9%, 이 세트로 체크포인트를 골라 낙관적), Test 2,356 → 2,170 ms(앞설 확률 75.9%).
-          <strong>미리 정한 기준(Test 95%)에 못 미쳐 개선으로 보지 않습니다.</strong></p>
-        <p><strong>체크포인트 규칙:</strong> 미리 정한 규칙은 "Lat@5% 최솟값, 단 10 ms 안이면 Lat@10%가 짧은 것"이었는데, 처음 공개한 파일(step 345)은 최솟값만 보고 골랐습니다.
-          규칙대로면 step 690(Validation 700 ms, Lat@10% 486 ms)이라 함께 실었습니다. Test 2,292 ms, Smart Turn보다 앞설 확률 76.4%로 결론은 같습니다.</p>
-      </article>
+    <div class="table-scroll">
+      <table class="plain">
+        <thead><tr><th>Type</th><th>Models</th><th>Input</th><th>Decision</th></tr></thead>
+        <tbody>
+          <tr><td>Rule</td><td>VAD baseline</td><td>Silence</td><td>Rule</td></tr>
+          <tr><td>Open model</td><td>LiveKit Turn Detector v1.1 · v1.1-mini</td><td>Text</td><td>Point</td></tr>
+          <tr><td>Open model</td><td>Smart Turn v3.2 · ultraVAD</td><td>Audio</td><td>Point</td></tr>
+          <tr><td>Open model</td><td>Inworld SAVA · VAP</td><td>Audio</td><td>Streaming</td></tr>
+          <tr><td>Commercial STT</td><td>Soniox · Gradium</td><td>Audio</td><td>Binary</td></tr>
+          <tr><td>Frontier</td><td>OpenAI GPT Realtime 2 · Gemini Live</td><td>Audio</td><td>Binary</td></tr>
+          <tr><td>Fine-tuned</td><td><a href="https://huggingface.co/gimghoon/smart-turn-ko-v4">Smart Turn KO v4</a> (step 345 · 690)</td><td>Audio</td><td>Point</td></tr>
+        </tbody>
+      </table>
     </div>
+    <h3>Fine-tuning 판단</h3>
+    <ul class="brief">
+      <li><strong>개선 기준:</strong> Test에서 Smart Turn v3.2보다 앞설 확률 ≥ 95% (결과 보기 전에 정함)</li>
+      <li><strong>결과:</strong> 75.9% (step 690: 76.4%) → 개선으로 보지 않음</li>
+      <li><strong>앞설 확률:</strong> Test 말차례 400개를 중복 허용해 다시 뽑고 두 모델의 Lat@5%를 비교하기를 1,000번 반복했을 때, KO가 더 빨랐던 비율</li>
+      <li><strong>75.9%의 뜻:</strong> 네 번에 한 번은 Smart Turn이 더 빨랐음 → 운으로 생긴 차이일 수 있음</li>
+      <li><strong>Validation 96.9%와 다른 이유:</strong> Validation으로 체크포인트를 골라서 낙관적</li>
+    </ul>
   </section>
 
   <section id="listen" class="wrap">
     <h2>들어 보기: 끝났을까, 이어 말할까?</h2>
-    <p class="section-note">음성이 침묵이 시작되고 잠시 뒤에 멈춥니다. 이 사람이 말을 끝냈는지 직접 맞혀 보세요. 모델이 보는 정보도 여기까지입니다.</p>
+    <ul class="brief">
+      <li>쉼이 시작되고 잠시 뒤 멈춤 → 끝났는지 맞혀 보기</li>
+      <li>답을 고르면: 모델별 실제 p_eot와 Lat@5% 규칙의 판단 (점선 = threshold, Point는 0.2s 값 하나)</li>
+      <li>장면은 규칙으로 고름 (Fine-tuned가 틀린 장면 포함) · 전체 결과는 표</li>
+    </ul>
     <p class="quiz-score" id="quiz-score" aria-live="polite"></p>
     <div class="quiz" id="quiz"></div>
   </section>
 
   <section id="submit" class="wrap">
-    <h2>모델 추가</h2>
-    <p>평가기는 <a href="https://github.com/gimghoon/eot-bench/tree/ko-extras">eot-bench fork (ko-extras 브랜치)</a>입니다. 새 모델은 eot-bench의 어댑터 규약을 따릅니다.
-      확률을 내는 모델은 <code>predict_batch</code>를, API·스트리밍 모델은 <code>predict_turn</code>을 구현합니다(예: <code>eot_harness/gemini_live_adapter.py</code>).</p>
-<pre><code># Validation(한국어)에서 예측 → 채점 → 분석 → 사이트 데이터
+    <h2>모델 추가 · 재현</h2>
+    <ul class="brief">
+      <li><strong>평가기:</strong> <a href="https://github.com/gimghoon/eot-bench/tree/ko-extras">eot-bench fork (<code>ko-extras</code> 브랜치)</a></li>
+      <li><strong>Adapter:</strong> 확률 모델은 <code>predict_batch</code>, 스트리밍·API 모델은 <code>predict_turn</code> (예시: <code>eot_harness/gemini_live_adapter.py</code>)</li>
+    </ul>
+<pre><code>git clone -b ko-extras https://github.com/gimghoon/eot-bench && cd eot-bench && pip install -e .
 python -m eot_harness predict-streaming --path livekit/eot-bench-data --name ko \
     --adapter my_pkg.my_adapter:MyAdapter --output-dir output
 python -m eot_harness compute-metrics --predictions &lt;run_dir&gt;/predictions.parquet --output-dir &lt;run_dir&gt;/metrics
 python -m eot_harness.extras &lt;span_set_dir&gt; --pairs --tags &lt;span_set_dir&gt;/extras/tags.parquet
-python tools/build_site_data.py --validation &lt;span_set_dir&gt; --out site/leaderboard.json</code></pre>
+# Test: scripts/run_ko_test.sh</code></pre>
     <h3>규칙</h3>
-    <ol class="notes">
-      <li><strong>Validation 학습 금지:</strong> eot-bench 음성과 정답을 학습에 쓰지 않습니다.</li>
-      <li><strong>선택은 Validation으로 한 번만:</strong> 체크포인트는 Validation Lat@5%가 가장 짧은 것 하나로 미리 정한 규칙대로 고릅니다. Test로 고르지 않습니다.</li>
-      <li>코드와 커밋 해시, 외부 데이터·모델의 출처를 함께 적습니다.</li>
-    </ol>
-  </section>
-
-  <section id="reproduce" class="wrap">
-    <h2>재현</h2>
-<pre><code>git clone -b ko-extras https://github.com/gimghoon/eot-bench && cd eot-bench
-pip install -e . &amp;&amp; pytest tests/test_extras.py tests/test_gemini_live_adapter.py
-D=output/livekit__eot-bench-data__validation__min_silence_100ms/ko
-python -m eot_harness.extras $D --pairs --tags $D/extras/tags.parquet   # 신뢰구간·짝지은 비교·한국어 분석</code></pre>
-    <p>기획서는 <code>docs/proposal_v4.md</code>, 평가기 fork 계획은 <code>docs/eotbench_fork_plan.md</code>에 있습니다.</p>
+    <ul class="brief">
+      <li>eot-bench 음성·정답으로 학습 금지</li>
+      <li>체크포인트·설정 선택은 Validation으로만 (Test로 고르지 않음)</li>
+      <li>코드, 커밋, 외부 데이터 출처 명시</li>
+    </ul>
   </section>
 
   <section id="references" class="wrap">
     <h2>참고자료</h2>
     <ul class="refs">
-      <li><a href="https://github.com/livekit/eot-bench">LiveKit eot-bench</a> · <a href="https://huggingface.co/datasets/livekit/eot-bench-data">eot-bench-data</a> (CC BY 4.0)</li>
-      <li><a href="https://github.com/pipecat-ai/smart-turn">Smart Turn (pipecat-ai)</a> · <a href="https://huggingface.co/pipecat-ai/smart-turn-v3">smart-turn-v3 모델</a> (BSD-2)</li>
-      <li><a href="https://livekit.com/blog/solving-end-of-turn-detection">LiveKit, Solving end-of-turn detection</a></li>
-      <li><a href="https://ai.google.dev/gemini-api/docs/live">Gemini Live API</a> · <a href="https://platform.openai.com/docs/guides/realtime-vad">OpenAI Realtime VAD</a></li>
-      <li><a href="https://arxiv.org/abs/2608.25218">TurnBench, IEEE SLT 2026</a> · <a href="https://aclanthology.org/2020.findings-emnlp.268/">TurnGPT, EMNLP Findings 2020</a></li>
+      <li><strong>공개물:</strong> <a href="https://huggingface.co/datasets/gimghoon/ko-eot-bench-test">Test 데이터셋</a> · <a href="https://huggingface.co/gimghoon/smart-turn-ko-v4">Fine-tuned 모델</a> · <a href="https://github.com/gimghoon/eot-bench/tree/ko-extras">평가기 fork</a></li>
+      <li><strong>평가:</strong> <a href="https://github.com/livekit/eot-bench">LiveKit eot-bench</a> · <a href="https://huggingface.co/datasets/livekit/eot-bench-data">eot-bench-data</a> (CC BY 4.0) · <a href="https://livekit.com/blog/solving-end-of-turn-detection">LiveKit 블로그</a></li>
+      <li><strong>Test 만들기:</strong> <a href="https://huggingface.co/datasets/espnet/yodas2.1">YODAS2</a> (CC BY 4.0) · <a href="https://huggingface.co/openai/whisper-large-v3-turbo">Whisper large-v3-turbo</a> · <a href="https://github.com/snakers4/silero-vad">Silero VAD</a> · <a href="https://huggingface.co/pyannote/wespeaker-voxceleb-resnet34-LM">wespeaker</a> · Gemini</li>
+      <li><strong>Train 만들기:</strong> <a href="https://huggingface.co/datasets/klue/klue">KLUE-WoS</a> (CC BY-SA 4.0) · Gemini · <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base">Qwen3-TTS</a> · <a href="https://www.openslr.org/40/">Zeroth-Korean</a> (참고 목소리)</li>
+      <li><strong>비교 모델:</strong> <a href="https://huggingface.co/pipecat-ai/smart-turn-v3">Smart Turn v3.2</a> (BSD-2) · Inworld SAVA · VAP · ultraVAD · LiveKit Turn Detector · <a href="https://ai.google.dev/gemini-api/docs/live">Gemini Live</a> · <a href="https://platform.openai.com/docs/guides/realtime-vad">OpenAI Realtime</a></li>
+      <li><strong>관련 연구:</strong> <a href="https://arxiv.org/abs/2608.25218">TurnBench, IEEE SLT 2026</a> · <a href="https://aclanthology.org/2020.findings-emnlp.268/">TurnGPT, EMNLP Findings 2020</a></li>
     </ul>
+  </section>
+
+  <section id="participation" class="wrap">
+    <a class="next-card" href="results.html">
+      <span class="fact-label">리더보드 참가 결과</span>
+      <span class="fact-value">Smart Turn KO v4 fine-tuning과 모델 종류별 분석 →</span>
+    </a>
   </section>
 </main>
 
@@ -273,6 +236,7 @@ python -m eot_harness.extras $D --pairs --tags $D/extras/tags.parquet   # 신뢰
 </footer>
 
 <div class="tooltip" id="tooltip" role="status" aria-live="polite" hidden></div>
-<script src="app.js?v=6"></script>
+<script src="demo.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

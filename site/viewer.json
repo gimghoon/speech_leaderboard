@@ -1,0 +1,1105 @@
+[
+ {
+  "src": "audio/v_v_ko__302_0.wav",
+  "set": "validation",
+  "source": "Validation · call center",
+  "video": null,
+  "why": "‘~요’ 뒤 hold: Smart Turn은 끊고 Fine-tuned는 기다림",
+  "answer": "hold",
+  "pause_start": 2.5,
+  "pause": 1.2,
+  "view": 1.2,
+  "duration": 5.2,
+  "stop_at": 2.9,
+  "text": "“…아니 제가요 [쉼] 있었는데 이게 새벽 2시에 휴대폰으…”",
+  "models": [
+   {
+    "label": "Smart Turn v3.2",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.04,
+     "action_delay": 0.7,
+     "timeout": 1.0
+    },
+    "p": [
+     0.1164,
+     0.6811,
+     0.4599,
+     0.2004,
+     0.4879,
+     0.347,
+     0.1357,
+     0.0477,
+     0.264,
+     0.7307,
+     0.9723,
+     0.9822,
+     0.9796
+    ],
+    "t0": 0.0,
+    "cut": true,
+    "detect": false,
+    "resp": 0.7
+   },
+   {
+    "label": "Fine-tuned (KO)",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.25,
+     "action_delay": 0.6,
+     "timeout": 1.5
+    },
+    "p": [
+     0.199,
+     0.2172,
+     0.146,
+     0.1026,
+     0.1425,
+     0.1208,
+     0.0856,
+     0.0283,
+     0.0731,
+     0.1118,
+     0.1628,
+     0.1331,
+     0.1865
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": null
+   },
+   {
+    "label": "LiveKit v1.1",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.74,
+     "action_delay": 0.2,
+     "timeout": 1.5
+    },
+    "p": [
+     0.0005,
+     0.0046,
+     0.0003,
+     0.0011,
+     0.0044,
+     0.028,
+     0.0833,
+     0.0864,
+     0.355,
+     0.471,
+     0.0069,
+     0.0093,
+     0.0484
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": null
+   },
+   {
+    "label": "LiveKit v1.1-mini",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.57,
+     "action_delay": 0.2,
+     "timeout": 1.5
+    },
+    "p": [
+     0.3833,
+     0.469,
+     0.1739,
+     0.1248,
+     0.2155,
+     0.3542,
+     0.6799,
+     0.7418,
+     0.6101,
+     0.7761,
+     0.2105,
+     0.239,
+     0.2097
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": null
+   },
+   {
+    "label": "Inworld SAVA",
+    "decision": "Streaming",
+    "policy": {
+     "threshold": 0.45,
+     "action_delay": 0.7,
+     "timeout": 1.0
+    },
+    "p": [
+     0.7075,
+     0.961,
+     0.9564,
+     0.9238,
+     0.7467,
+     0.6738,
+     0.5988,
+     0.2856,
+     0.5863,
+     0.4322,
+     0.0333,
+     0.5235,
+     0.2871
+    ],
+    "t0": 0.0,
+    "cut": true,
+    "detect": false,
+    "resp": 0.7
+   },
+   {
+    "label": "VAP",
+    "decision": "Streaming",
+    "policy": {
+     "threshold": 0.11,
+     "action_delay": 0.7,
+     "timeout": 1.0
+    },
+    "p": [
+     0.1349,
+     0.1967,
+     0.1279,
+     0.1123,
+     0.0845,
+     0.1056,
+     0.1206,
+     0.1849,
+     0.1283,
+     0.1328,
+     0.0386,
+     0.0786,
+     0.061
+    ],
+    "t0": 0.0,
+    "cut": true,
+    "detect": false,
+    "resp": 0.7
+   },
+   {
+    "label": "Gemini Live",
+    "decision": "Binary",
+    "policy": {
+     "threshold": 0.99,
+     "action_delay": 0.2,
+     "timeout": 1.0
+    },
+    "p": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "t0": 0.0,
+    "cut": true,
+    "detect": false,
+    "resp": 1.0
+   }
+  ]
+ },
+ {
+  "src": "audio/v_v_ko__77_1.wav",
+  "set": "validation",
+  "source": "Validation · call center",
+  "video": null,
+  "why": "문장이 끝난 뒤 hold: Fine-tuned와 LiveKit은 끊고 Smart Turn은 기다림",
+  "answer": "hold",
+  "pause_start": 4.0,
+  "pause": 0.7,
+  "view": 0.7,
+  "duration": 6.2,
+  "stop_at": 4.4,
+  "text": "“…것 같아요. 갑자기 예약 바꾸게 돼서 정말 죄송합니다. [쉼] 혹시 이번 주 목요일 오후 5시 이…”",
+  "models": [
+   {
+    "label": "Smart Turn v3.2",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.04,
+     "action_delay": 0.7,
+     "timeout": 1.0
+    },
+    "p": [
+     0.9875,
+     0.9893,
+     0.9894,
+     0.9896,
+     0.9901,
+     0.9902,
+     0.9901,
+     0.9901
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": null
+   },
+   {
+    "label": "Fine-tuned (KO)",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.25,
+     "action_delay": 0.6,
+     "timeout": 1.5
+    },
+    "p": [
+     0.9501,
+     0.9709,
+     0.9687,
+     0.8453,
+     0.4492,
+     0.4123,
+     0.4334,
+     0.4646
+    ],
+    "t0": 0.0,
+    "cut": true,
+    "detect": false,
+    "resp": 0.6
+   },
+   {
+    "label": "LiveKit v1.1",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.74,
+     "action_delay": 0.2,
+     "timeout": 1.5
+    },
+    "p": [
+     0.9814,
+     0.9888,
+     0.9949,
+     0.9909,
+     0.9991,
+     0.9994,
+     0.9993,
+     0.9955
+    ],
+    "t0": 0.0,
+    "cut": true,
+    "detect": false,
+    "resp": 0.2
+   },
+   {
+    "label": "LiveKit v1.1-mini",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.57,
+     "action_delay": 0.2,
+     "timeout": 1.5
+    },
+    "p": [
+     0.7676,
+     0.88,
+     0.8258,
+     0.8187,
+     0.9609,
+     0.9656,
+     0.9305,
+     0.7681
+    ],
+    "t0": 0.0,
+    "cut": true,
+    "detect": false,
+    "resp": 0.2
+   },
+   {
+    "label": "Inworld SAVA",
+    "decision": "Streaming",
+    "policy": {
+     "threshold": 0.45,
+     "action_delay": 0.7,
+     "timeout": 1.0
+    },
+    "p": [
+     0.2833,
+     0.9826,
+     0.9826,
+     0.9729,
+     0.9378,
+     0.9357,
+     0.9131,
+     0.8213
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": null
+   },
+   {
+    "label": "VAP",
+    "decision": "Streaming",
+    "policy": {
+     "threshold": 0.11,
+     "action_delay": 0.7,
+     "timeout": 1.0
+    },
+    "p": [
+     0.0202,
+     0.0396,
+     0.0511,
+     0.0552,
+     0.0674,
+     0.0964,
+     0.1204,
+     0.0814
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": null
+   },
+   {
+    "label": "Gemini Live",
+    "decision": "Binary",
+    "policy": {
+     "threshold": 0.99,
+     "action_delay": 0.2,
+     "timeout": 1.0
+    },
+    "p": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": null
+   }
+  ]
+ },
+ {
+  "src": "audio/v_v_ko__40_0.wav",
+  "set": "validation",
+  "source": "Validation · call center",
+  "video": null,
+  "why": "eot: LiveKit·SAVA는 응답, Gemini Live는 timeout",
+  "answer": "eot",
+  "pause_start": 2.1,
+  "pause": 1.37,
+  "view": 1.37,
+  "duration": 3.47,
+  "stop_at": 2.5,
+  "text": "“…네 맞습니다”",
+  "models": [
+   {
+    "label": "Smart Turn v3.2",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.04,
+     "action_delay": 0.7,
+     "timeout": 1.0
+    },
+    "p": [
+     0.99,
+     0.9902,
+     0.99,
+     0.9904,
+     0.9903,
+     0.9904,
+     0.9904,
+     0.9905,
+     0.9905,
+     0.9904,
+     0.9904,
+     0.9901,
+     0.9901,
+     0.9901,
+     0.9902
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": true,
+    "resp": 0.7
+   },
+   {
+    "label": "Fine-tuned (KO)",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.25,
+     "action_delay": 0.6,
+     "timeout": 1.5
+    },
+    "p": [
+     0.8071,
+     0.8384,
+     0.5548,
+     0.4514,
+     0.385,
+     0.3476,
+     0.3425,
+     0.3611,
+     0.3143,
+     0.3772,
+     0.3152,
+     0.4619,
+     0.432,
+     0.336,
+     0.3512
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": true,
+    "resp": 0.6
+   },
+   {
+    "label": "LiveKit v1.1",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.74,
+     "action_delay": 0.2,
+     "timeout": 1.5
+    },
+    "p": [
+     0.9899,
+     0.9959,
+     0.998,
+     0.9991,
+     0.9995,
+     0.9997,
+     0.9987,
+     0.9981,
+     0.9997,
+     0.9998,
+     0.9998,
+     0.9997,
+     0.9997,
+     0.9997,
+     0.9996
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": true,
+    "resp": 0.2
+   },
+   {
+    "label": "LiveKit v1.1-mini",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.57,
+     "action_delay": 0.2,
+     "timeout": 1.5
+    },
+    "p": [
+     0.4915,
+     0.8968,
+     0.9652,
+     0.9803,
+     0.9626,
+     0.9522,
+     0.892,
+     0.822,
+     0.9802,
+     0.9863,
+     0.9711,
+     0.9763,
+     0.98,
+     0.9724,
+     0.9595
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": true,
+    "resp": 0.2
+   },
+   {
+    "label": "Inworld SAVA",
+    "decision": "Streaming",
+    "policy": {
+     "threshold": 0.45,
+     "action_delay": 0.7,
+     "timeout": 1.0
+    },
+    "p": [
+     0.6506,
+     0.892,
+     0.8277,
+     0.5921,
+     0.5854,
+     0.5661,
+     0.5707,
+     0.3636,
+     0.4765,
+     0.4389,
+     0.3677,
+     0.3453,
+     0.3387,
+     0.2937,
+     0.288
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": true,
+    "resp": 0.7
+   },
+   {
+    "label": "VAP",
+    "decision": "Streaming",
+    "policy": {
+     "threshold": 0.11,
+     "action_delay": 0.7,
+     "timeout": 1.0
+    },
+    "p": [
+     0.017,
+     0.0238,
+     0.036,
+     0.0364,
+     0.0521,
+     0.0525,
+     0.0325,
+     0.0224,
+     0.0403,
+     0.055,
+     0.068,
+     0.0813,
+     0.0926,
+     0.1015,
+     0.1058
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": 1.0
+   },
+   {
+    "label": "Gemini Live",
+    "decision": "Binary",
+    "policy": {
+     "threshold": 0.99,
+     "action_delay": 0.2,
+     "timeout": 1.0
+    },
+    "p": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": 1.0
+   }
+  ]
+ },
+ {
+  "src": "audio/v_t_yt_J5BokC-rLPy_000159_0.wav",
+  "set": "test",
+  "source": "Test · YouTube (YODAS2, CC BY 4.0)",
+  "video": "J5BokC-rLPy",
+  "why": "일상 대화 eot: SAVA는 응답, Point 모델은 timeout까지 기다림",
+  "answer": "eot",
+  "pause_start": 1.6,
+  "pause": 1.52,
+  "view": 1.52,
+  "duration": 3.12,
+  "stop_at": 2.0,
+  "text": "“…이거 부르마”",
+  "models": [
+   {
+    "label": "Smart Turn v3.2",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.99,
+     "action_delay": 0.2,
+     "timeout": 2.5
+    },
+    "p": [
+     0.0174,
+     0.6494,
+     0.4051,
+     0.3544,
+     0.0345,
+     0.0408,
+     0.1477,
+     0.3236,
+     0.5038,
+     0.9334,
+     0.9724,
+     0.9631,
+     0.9793,
+     0.9813,
+     0.9849,
+     0.9851,
+     0.9841
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": 2.5
+   },
+   {
+    "label": "Fine-tuned (KO)",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.73,
+     "action_delay": 1.0,
+     "timeout": 2.5
+    },
+    "p": [
+     0.3387,
+     0.3769,
+     0.202,
+     0.1944,
+     0.0749,
+     0.0691,
+     0.0781,
+     0.0842,
+     0.0835,
+     0.1265,
+     0.1816,
+     0.1666,
+     0.1776,
+     0.178,
+     0.1457,
+     0.1717,
+     0.1714
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": 2.5
+   },
+   {
+    "label": "LiveKit v1.1-mini",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.66,
+     "action_delay": 1.0,
+     "timeout": 2.5
+    },
+    "p": [
+     0.3815,
+     0.4356,
+     0.4285,
+     0.4474,
+     0.4175,
+     0.6641,
+     0.4355,
+     0.5433,
+     0.6936,
+     0.1962,
+     0.3428,
+     0.4693,
+     0.179,
+     0.2817,
+     0.2307,
+     0.2827,
+     0.3267
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": 2.5
+   },
+   {
+    "label": "Inworld SAVA",
+    "decision": "Streaming",
+    "policy": {
+     "threshold": 0.95,
+     "action_delay": 1.0,
+     "timeout": 2.5
+    },
+    "p": [
+     0.5671,
+     0.9814,
+     0.9884,
+     0.9898,
+     0.9358,
+     0.9847,
+     0.9754,
+     0.9843,
+     0.9813,
+     0.9884,
+     0.9883,
+     0.9726,
+     0.9906,
+     0.9914,
+     0.7635,
+     0.9932,
+     0.9933
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": true,
+    "resp": 1.0
+   },
+   {
+    "label": "VAP",
+    "decision": "Streaming",
+    "policy": {
+     "threshold": 0.2,
+     "action_delay": 1.0,
+     "timeout": 2.5
+    },
+    "p": [
+     0.0012,
+     0.0098,
+     0.0249,
+     0.0351,
+     0.0288,
+     0.0527,
+     0.0528,
+     0.0348,
+     0.0972,
+     0.0377,
+     0.0666,
+     0.1076,
+     0.1061,
+     0.082,
+     0.0233,
+     0.0662,
+     0.0734
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": 2.5
+   },
+   {
+    "label": "Gemini Live",
+    "decision": "Binary",
+    "policy": {
+     "threshold": 1.0,
+     "action_delay": 0.2,
+     "timeout": 2.5
+    },
+    "p": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": 2.5
+   }
+  ]
+ },
+ {
+  "src": "audio/v_t_yt_LJirtcouaEk_000186_0.wav",
+  "set": "test",
+  "source": "Test · YouTube (YODAS2, CC BY 4.0)",
+  "video": "LJirtcouaEk",
+  "why": "일상 대화 eot: 어떤 모델도 끝을 알아채지 못함 (Test eot의 23%)",
+  "answer": "eot",
+  "pause_start": 1.6,
+  "pause": 2.74,
+  "view": 2.74,
+  "duration": 4.34,
+  "stop_at": 2.0,
+  "text": "“…다음으로 갈게요,”",
+  "models": [
+   {
+    "label": "Smart Turn v3.2",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.99,
+     "action_delay": 0.2,
+     "timeout": 2.5
+    },
+    "p": [
+     0.8207,
+     0.4607,
+     0.2459,
+     0.0447,
+     0.6394,
+     0.2829,
+     0.0637,
+     0.1371,
+     0.4587,
+     0.0856,
+     0.0251,
+     0.0157,
+     0.022,
+     0.0142,
+     0.0098,
+     0.0128,
+     0.0116,
+     0.0132,
+     0.0173,
+     0.0185,
+     0.0292,
+     0.0864,
+     0.541,
+     0.2458,
+     0.2923,
+     0.278,
+     0.1634,
+     0.1405,
+     0.3937
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": 2.5
+   },
+   {
+    "label": "Fine-tuned (KO)",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.73,
+     "action_delay": 1.0,
+     "timeout": 2.5
+    },
+    "p": [
+     0.2974,
+     0.2697,
+     0.2502,
+     0.1557,
+     0.2321,
+     0.2074,
+     0.1717,
+     0.1158,
+     0.1659,
+     0.1567,
+     0.1146,
+     0.0671,
+     0.0936,
+     0.0626,
+     0.063,
+     0.0479,
+     0.04,
+     0.0653,
+     0.0645,
+     0.0635,
+     0.0722,
+     0.0891,
+     0.177,
+     0.1194,
+     0.1548,
+     0.1764,
+     0.1549,
+     0.1642,
+     0.2964
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": 2.5
+   },
+   {
+    "label": "LiveKit v1.1-mini",
+    "decision": "Point",
+    "policy": {
+     "threshold": 0.66,
+     "action_delay": 1.0,
+     "timeout": 2.5
+    },
+    "p": [
+     0.4026,
+     0.2487,
+     0.2564,
+     0.3381,
+     0.2332,
+     0.2195,
+     0.2012,
+     0.4349,
+     0.4296,
+     0.502,
+     0.2682,
+     0.2476,
+     0.4606,
+     0.3869,
+     0.3095,
+     0.2795,
+     0.3176,
+     0.2944,
+     0.3146,
+     0.3038,
+     0.4212,
+     0.4528,
+     0.3861,
+     0.2811,
+     0.3477,
+     0.3649,
+     0.3994,
+     0.3824,
+     0.3528
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": 2.5
+   },
+   {
+    "label": "Inworld SAVA",
+    "decision": "Streaming",
+    "policy": {
+     "threshold": 0.95,
+     "action_delay": 1.0,
+     "timeout": 2.5
+    },
+    "p": [
+     0.3262,
+     0.3851,
+     0.4543,
+     0.5321,
+     0.5098,
+     0.4464,
+     0.3877,
+     0.3768,
+     0.5645,
+     0.5661,
+     0.5736,
+     0.6641,
+     0.6552,
+     0.6968,
+     0.6213,
+     0.7354,
+     0.6878,
+     0.6847,
+     0.6917,
+     0.5868,
+     0.499,
+     0.5689,
+     0.6361,
+     0.7119,
+     0.6257,
+     0.531,
+     0.6083,
+     0.7507,
+     0.6928
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": 2.5
+   },
+   {
+    "label": "VAP",
+    "decision": "Streaming",
+    "policy": {
+     "threshold": 0.2,
+     "action_delay": 1.0,
+     "timeout": 2.5
+    },
+    "p": [
+     0.0082,
+     0.0162,
+     0.0325,
+     0.0184,
+     0.0086,
+     0.0148,
+     0.0145,
+     0.0175,
+     0.0136,
+     0.0402,
+     0.0484,
+     0.0182,
+     0.0296,
+     0.0169,
+     0.0556,
+     0.0369,
+     0.0567,
+     0.0464,
+     0.0694,
+     0.0812,
+     0.0656,
+     0.0365,
+     0.0587,
+     0.0778,
+     0.1118,
+     0.0894,
+     0.0498,
+     0.0462,
+     0.7467
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": 2.5
+   },
+   {
+    "label": "Gemini Live",
+    "decision": "Binary",
+    "policy": {
+     "threshold": 1.0,
+     "action_delay": 0.2,
+     "timeout": 2.5
+    },
+    "p": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "t0": 0.0,
+    "cut": false,
+    "detect": false,
+    "resp": 2.5
+   }
+  ]
+ }
+]

@@ -1,0 +1,254 @@
+{
+ "validation": {
+  "n_hold": 382,
+  "n_eot": 377,
+  "models": {
+   "Smart Turn v3.2": {
+    "cut_rate": 0.049738219895287955,
+    "eot_detect_rate": 0.8859416445623343,
+    "eot_mean_latency": 0.7342175066312998
+   },
+   "Fine-tuned (KO)": {
+    "cut_rate": 0.049738219895287955,
+    "eot_detect_rate": 0.8992042440318302,
+    "eot_mean_latency": 0.6907161803713527
+   },
+   "LiveKit v1.1": {
+    "cut_rate": 0.04712041884816754,
+    "eot_detect_rate": 0.9045092838196287,
+    "eot_mean_latency": 0.3241379310344828
+   },
+   "LiveKit v1.1-mini": {
+    "cut_rate": 0.049738219895287955,
+    "eot_detect_rate": 0.8381962864721485,
+    "eot_mean_latency": 0.41034482758620694
+   },
+   "Inworld SAVA": {
+    "cut_rate": 0.049738219895287955,
+    "eot_detect_rate": 0.9655172413793104,
+    "eot_mean_latency": 0.7103448275862069
+   },
+   "VAP": {
+    "cut_rate": 0.049738219895287955,
+    "eot_detect_rate": 0.7559681697612732,
+    "eot_mean_latency": 0.8002194933687002
+   },
+   "Gemini Live": {
+    "cut_rate": 0.034031413612565446,
+    "eot_detect_rate": 0.636604774535809,
+    "eot_mean_latency": 0.9392768567639258
+   }
+  },
+  "pairs": {
+   "Smart Turn v3.2 vs Fine-tuned (KO)": {
+    "hold_only_a_cuts": 7,
+    "hold_only_b_cuts": 7,
+    "eot_only_a_detects": 10,
+    "eot_only_b_detects": 15,
+    "by_tag": {
+     "connective_ending": {
+      "n": 66,
+      "only_a_cuts": 0,
+      "only_b_cuts": 0
+     },
+     "filler": {
+      "n": 10,
+      "only_a_cuts": 0,
+      "only_b_cuts": 0
+     },
+     "final_ending": {
+      "n": 106,
+      "only_a_cuts": 2,
+      "only_b_cuts": 5
+     },
+     "number_spelling": {
+      "n": 54,
+      "only_a_cuts": 4,
+      "only_b_cuts": 0
+     },
+     "other": {
+      "n": 146,
+      "only_a_cuts": 1,
+      "only_b_cuts": 2
+     }
+    }
+   },
+   "Smart Turn v3.2 vs Inworld SAVA": {
+    "hold_only_a_cuts": 3,
+    "hold_only_b_cuts": 3,
+    "eot_only_a_detects": 8,
+    "eot_only_b_detects": 38,
+    "by_tag": {
+     "connective_ending": {
+      "n": 66,
+      "only_a_cuts": 0,
+      "only_b_cuts": 1
+     },
+     "filler": {
+      "n": 10,
+      "only_a_cuts": 0,
+      "only_b_cuts": 0
+     },
+     "final_ending": {
+      "n": 106,
+      "only_a_cuts": 1,
+      "only_b_cuts": 0
+     },
+     "number_spelling": {
+      "n": 54,
+      "only_a_cuts": 1,
+      "only_b_cuts": 0
+     },
+     "other": {
+      "n": 146,
+      "only_a_cuts": 1,
+      "only_b_cuts": 2
+     }
+    }
+   },
+   "Smart Turn v3.2 vs LiveKit v1.1": {
+    "hold_only_a_cuts": 14,
+    "hold_only_b_cuts": 13,
+    "eot_only_a_detects": 23,
+    "eot_only_b_detects": 30,
+    "by_tag": {
+     "connective_ending": {
+      "n": 66,
+      "only_a_cuts": 0,
+      "only_b_cuts": 0
+     },
+     "filler": {
+      "n": 10,
+      "only_a_cuts": 0,
+      "only_b_cuts": 0
+     },
+     "final_ending": {
+      "n": 106,
+      "only_a_cuts": 6,
+      "only_b_cuts": 10
+     },
+     "number_spelling": {
+      "n": 54,
+      "only_a_cuts": 6,
+      "only_b_cuts": 1
+     },
+     "other": {
+      "n": 146,
+      "only_a_cuts": 2,
+      "only_b_cuts": 2
+     }
+    }
+   }
+  },
+  "hold_cut_by_all_point": 5,
+  "hold_cut_by_all": 4,
+  "eot_missed_by_all": 2,
+  "hold_cut_by_all_tags": {
+   "other": 3,
+   "final_ending": 1
+  }
+ },
+ "test": {
+  "n_hold": 245,
+  "n_eot": 400,
+  "models": {
+   "Smart Turn v3.2": {
+    "cut_rate": 0.044897959183673466,
+    "eot_detect_rate": 0.0625,
+    "eot_mean_latency": 2.35625
+   },
+   "Fine-tuned (KO)": {
+    "cut_rate": 0.04897959183673469,
+    "eot_detect_rate": 0.22,
+    "eot_mean_latency": 2.17
+   },
+   "LiveKit v1.1-mini": {
+    "cut_rate": 0.04897959183673469,
+    "eot_detect_rate": 0.235,
+    "eot_mean_latency": 2.1475
+   },
+   "Inworld SAVA": {
+    "cut_rate": 0.04897959183673469,
+    "eot_detect_rate": 0.4275,
+    "eot_mean_latency": 1.8996148425000001
+   },
+   "VAP": {
+    "cut_rate": 0.04897959183673469,
+    "eot_detect_rate": 0.4775,
+    "eot_mean_latency": 2.0913650049999997
+   },
+   "Gemini Live": {
+    "cut_rate": 0.024489795918367346,
+    "eot_detect_rate": 0.0,
+    "eot_mean_latency": 2.5
+   }
+  },
+  "pairs": {
+   "Smart Turn v3.2 vs Fine-tuned (KO)": {
+    "hold_only_a_cuts": 4,
+    "hold_only_b_cuts": 5,
+    "eot_only_a_detects": 6,
+    "eot_only_b_detects": 69,
+    "by_tag": {
+     "connective_ending": {
+      "n": 40,
+      "only_a_cuts": 0,
+      "only_b_cuts": 0
+     },
+     "filler": {
+      "n": 3,
+      "only_a_cuts": 0,
+      "only_b_cuts": 0
+     },
+     "final_ending": {
+      "n": 74,
+      "only_a_cuts": 3,
+      "only_b_cuts": 5
+     },
+     "other": {
+      "n": 128,
+      "only_a_cuts": 1,
+      "only_b_cuts": 0
+     }
+    }
+   },
+   "Smart Turn v3.2 vs Inworld SAVA": {
+    "hold_only_a_cuts": 4,
+    "hold_only_b_cuts": 5,
+    "eot_only_a_detects": 7,
+    "eot_only_b_detects": 153,
+    "by_tag": {
+     "connective_ending": {
+      "n": 40,
+      "only_a_cuts": 0,
+      "only_b_cuts": 0
+     },
+     "filler": {
+      "n": 3,
+      "only_a_cuts": 0,
+      "only_b_cuts": 0
+     },
+     "final_ending": {
+      "n": 74,
+      "only_a_cuts": 3,
+      "only_b_cuts": 3
+     },
+     "other": {
+      "n": 128,
+      "only_a_cuts": 1,
+      "only_b_cuts": 2
+     }
+    }
+   },
+   "Smart Turn v3.2 vs LiveKit v1.1": null
+  },
+  "hold_cut_by_all_point": 6,
+  "hold_cut_by_all": 6,
+  "eot_missed_by_all": 92,
+  "hold_cut_by_all_tags": {
+   "final_ending": 3,
+   "other": 2,
+   "connective_ending": 1
+  }
+ }
+}
