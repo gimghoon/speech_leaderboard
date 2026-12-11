@@ -1,7 +1,7 @@
 {
  "schema": 2,
  "primary": "validation",
- "generated": "2026-12-11 10:55",
+ "generated": "2026-12-11 11:47",
  "source": {
   "repo": "https://github.com/gimghoon/eot-bench",
   "branch": "ko-extras",
@@ -159,6 +159,7 @@
       "openai_realtime2_adapter__gpt_realtime_2_semantic_vad_auto": 0.004,
       "smart_turn_audio_adapter__cb4f57229a": 0.0,
       "smart_turn_ko_adapter__aa26db7dad": 0.0,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.0,
       "soniox_streaming_adapter__stt_rt_preview": 0.007,
       "ultra_vad_adapter__920c72c9d9": 0.0,
       "vap_adapter__d8cef83e57": 0.002,
@@ -331,6 +332,7 @@
       "live_kit_turn_detector_mini_adapter__86671b0895": 0.0425,
       "smart_turn_audio_adapter__cb4f57229a": 0.045,
       "smart_turn_ko_adapter__aa26db7dad": 0.0,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.0315,
       "vad_baseline": 0.5
      }
     }
@@ -720,6 +722,7 @@
       "openai_realtime2_adapter__gpt_realtime_2_semantic_vad_auto": 0.393,
       "smart_turn_audio_adapter__cb4f57229a": 0.0015,
       "smart_turn_ko_adapter__aa26db7dad": 0.001,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.0,
       "soniox_streaming_adapter__stt_rt_preview": 0.148,
       "ultra_vad_adapter__920c72c9d9": 0.0035,
       "vap_adapter__d8cef83e57": 0.061,
@@ -1240,6 +1243,7 @@
       "openai_realtime2_adapter__gpt_realtime_2_semantic_vad_auto": 0.998,
       "smart_turn_audio_adapter__cb4f57229a": 0.9105,
       "smart_turn_ko_adapter__aa26db7dad": 0.4225,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.2995,
       "soniox_streaming_adapter__stt_rt_preview": 0.679,
       "ultra_vad_adapter__920c72c9d9": 0.958,
       "vap_adapter__d8cef83e57": 0.994,
@@ -1540,6 +1544,7 @@
       "openai_realtime2_adapter__gpt_realtime_2_semantic_vad_auto": 1.0,
       "smart_turn_audio_adapter__cb4f57229a": 1.0,
       "smart_turn_ko_adapter__aa26db7dad": 1.0,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 1.0,
       "soniox_streaming_adapter__stt_rt_preview": 1.0,
       "ultra_vad_adapter__920c72c9d9": 1.0,
       "vap_adapter__d8cef83e57": 1.0,
@@ -1868,6 +1873,7 @@
       "openai_realtime2_adapter__gpt_realtime_2_semantic_vad_auto": 1.0,
       "smart_turn_audio_adapter__cb4f57229a": 1.0,
       "smart_turn_ko_adapter__aa26db7dad": 1.0,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 1.0,
       "soniox_streaming_adapter__stt_rt_preview": 1.0,
       "ultra_vad_adapter__920c72c9d9": 1.0,
       "vap_adapter__d8cef83e57": 1.0,
@@ -2417,6 +2423,7 @@
       "gemini_live_adapter__gemini_4_live_vad_default_activity_end": 0.9575,
       "smart_turn_audio_adapter__cb4f57229a": 0.4925,
       "smart_turn_ko_adapter__aa26db7dad": 0.332,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.3995,
       "vad_baseline": 0.9575
      }
     }
@@ -2601,6 +2608,7 @@
       "live_kit_turn_detector_mini_adapter__86671b0895": 0.0,
       "smart_turn_audio_adapter__cb4f57229a": 0.011,
       "smart_turn_ko_adapter__aa26db7dad": 0.002,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.001,
       "soniox_streaming_adapter__stt_rt_preview": 0.2425,
       "ultra_vad_adapter__920c72c9d9": 0.022,
       "vap_adapter__d8cef83e57": 0.22,
@@ -3065,6 +3073,7 @@
       "live_kit_turn_detector_mini_adapter__86671b0895": 0.0,
       "openai_realtime2_adapter__gpt_realtime_2_semantic_vad_auto": 0.989,
       "smart_turn_ko_adapter__aa26db7dad": 0.031,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.007,
       "soniox_streaming_adapter__stt_rt_preview": 0.569,
       "ultra_vad_adapter__920c72c9d9": 0.496,
       "vap_adapter__d8cef83e57": 0.9455,
@@ -3498,6 +3507,7 @@
       "gemini_live_adapter__gemini_4_live_vad_default_activity_end": 0.955,
       "live_kit_turn_detector_mini_adapter__86671b0895": 0.5075,
       "smart_turn_ko_adapter__aa26db7dad": 0.2415,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.236,
       "vad_baseline": 0.955
      }
     }
@@ -3509,7 +3519,7 @@
    "kind": "finetune",
    "measured_by": "ours",
    "measured_on": null,
-   "note": "Validation으로 체크포인트를 골라 Validation 점수는 낙관적 — Test로 비교",
+   "note": "공개 기본 파일(step 345, Lat@5% 최솟값). Validation으로 골라 Validation 점수는 낙관적 — Test로 비교",
    "results": {
     "validation": {
      "metrics": {
@@ -3947,6 +3957,7 @@
       "live_kit_turn_detector_mini_adapter__86671b0895": 0.0,
       "openai_realtime2_adapter__gpt_realtime_2_semantic_vad_auto": 0.998,
       "smart_turn_audio_adapter__cb4f57229a": 0.969,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.371,
       "soniox_streaming_adapter__stt_rt_preview": 0.708,
       "ultra_vad_adapter__920c72c9d9": 0.9255,
       "vap_adapter__d8cef83e57": 0.998,
@@ -4456,7 +4467,896 @@
       "gemini_live_adapter__gemini_4_live_vad_default_activity_end": 1.0,
       "live_kit_turn_detector_mini_adapter__86671b0895": 0.668,
       "smart_turn_audio_adapter__cb4f57229a": 0.7585,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.578,
       "vad_baseline": 1.0
+     }
+    }
+   }
+  },
+  {
+   "run_id": "smart_turn_ko_step690_adapter__8a5ade55f2",
+   "name": "Smart Turn KO v4 step 690 (rule pick)",
+   "kind": "finetune",
+   "measured_by": "ours",
+   "measured_on": null,
+   "note": "미리 정한 규칙(±10ms면 Lat@10% 짧은 쪽)대로 고른 체크포인트. Validation 점수는 낙관적",
+   "results": {
+    "validation": {
+     "metrics": {
+      "lat@2%": 0.9016,
+      "lat@5%": 0.7003,
+      "lat@10%": 0.4865,
+      "fcr@300ms": 0.2277,
+      "fcr@600ms": 0.0681
+     },
+     "ci95": {
+      "lat@2%": [
+       0.7443,
+       1.0448
+      ],
+      "lat@5%": [
+       0.5562,
+       0.7759
+      ],
+      "lat@10%": [
+       0.3952,
+       0.569
+      ],
+      "fcr@300ms": [
+       0.1756,
+       0.3039
+      ],
+      "fcr@600ms": [
+       0.0423,
+       0.0896
+      ]
+     },
+     "policy": {
+      "threshold": 0.64,
+      "action_delay": 0.5,
+      "timeout": 1.0,
+      "cutoff_rate": 0.049738219895287955,
+      "mean_latency": 0.7002652519893899,
+      "timeout_rate": 0.4005305039787799
+     },
+     "p90_latency": 1.0,
+     "turn_cutoff_rate": 0.0451,
+     "pause_survival": [
+      {
+       "bin": "0.2-0.5s",
+       "n": 233,
+       "survival": 1.0
+      },
+      {
+       "bin": "0.5-1s",
+       "n": 131,
+       "survival": 0.9541984732824428
+      },
+      {
+       "bin": "1-2s",
+       "n": 16,
+       "survival": 0.3125
+      },
+      {
+       "bin": "2-5s",
+       "n": 2,
+       "survival": 0.0
+      }
+     ],
+     "by_tag": [
+      {
+       "tag": "connective_ending",
+       "n": 66,
+       "cutoff_rate": 0.0
+      },
+      {
+       "tag": "filler",
+       "n": 10,
+       "cutoff_rate": 0.0
+      },
+      {
+       "tag": "final_ending",
+       "n": 106,
+       "cutoff_rate": 0.09433962264150944
+      },
+      {
+       "tag": "number_spelling",
+       "n": 54,
+       "cutoff_rate": 0.09259259259259259
+      },
+      {
+       "tag": "other",
+       "n": 146,
+       "cutoff_rate": 0.0273972602739726
+      }
+     ],
+     "binary": null,
+     "pareto": [
+      [
+       0.2,
+       0.767
+      ],
+      [
+       0.2127,
+       0.5602
+      ],
+      [
+       0.2207,
+       0.5576
+      ],
+      [
+       0.2255,
+       0.4555
+      ],
+      [
+       0.234,
+       0.411
+      ],
+      [
+       0.2361,
+       0.3979
+      ],
+      [
+       0.2403,
+       0.3822
+      ],
+      [
+       0.2446,
+       0.3586
+      ],
+      [
+       0.2509,
+       0.3455
+      ],
+      [
+       0.2594,
+       0.3351
+      ],
+      [
+       0.2615,
+       0.322
+      ],
+      [
+       0.2658,
+       0.3037
+      ],
+      [
+       0.2721,
+       0.2984
+      ],
+      [
+       0.2743,
+       0.2853
+      ],
+      [
+       0.2764,
+       0.2696
+      ],
+      [
+       0.2828,
+       0.2618
+      ],
+      [
+       0.287,
+       0.2539
+      ],
+      [
+       0.2891,
+       0.2435
+      ],
+      [
+       0.2912,
+       0.2356
+      ],
+      [
+       0.2997,
+       0.2277
+      ],
+      [
+       0.3019,
+       0.2251
+      ],
+      [
+       0.3103,
+       0.2173
+      ],
+      [
+       0.3125,
+       0.2147
+      ],
+      [
+       0.3188,
+       0.212
+      ],
+      [
+       0.321,
+       0.2016
+      ],
+      [
+       0.3294,
+       0.1937
+      ],
+      [
+       0.3379,
+       0.1911
+      ],
+      [
+       0.3443,
+       0.1859
+      ],
+      [
+       0.3464,
+       0.1832
+      ],
+      [
+       0.3528,
+       0.1754
+      ],
+      [
+       0.357,
+       0.1597
+      ],
+      [
+       0.3719,
+       0.1545
+      ],
+      [
+       0.3782,
+       0.1466
+      ],
+      [
+       0.3825,
+       0.144
+      ],
+      [
+       0.3931,
+       0.1414
+      ],
+      [
+       0.4016,
+       0.1257
+      ],
+      [
+       0.4122,
+       0.123
+      ],
+      [
+       0.4271,
+       0.1152
+      ],
+      [
+       0.4419,
+       0.1099
+      ],
+      [
+       0.4483,
+       0.1073
+      ],
+      [
+       0.4546,
+       0.1047
+      ],
+      [
+       0.4653,
+       0.1021
+      ],
+      [
+       0.4865,
+       0.0995
+      ],
+      [
+       0.4907,
+       0.0969
+      ],
+      [
+       0.4987,
+       0.0942
+      ],
+      [
+       0.5117,
+       0.089
+      ],
+      [
+       0.5172,
+       0.0864
+      ],
+      [
+       0.5228,
+       0.0838
+      ],
+      [
+       0.5321,
+       0.0812
+      ],
+      [
+       0.5507,
+       0.0785
+      ],
+      [
+       0.5674,
+       0.0759
+      ],
+      [
+       0.5748,
+       0.0733
+      ],
+      [
+       0.5804,
+       0.0681
+      ],
+      [
+       0.626,
+       0.0628
+      ],
+      [
+       0.6403,
+       0.0576
+      ],
+      [
+       0.6785,
+       0.055
+      ],
+      [
+       0.6891,
+       0.0524
+      ],
+      [
+       0.7003,
+       0.0497
+      ],
+      [
+       0.7135,
+       0.0471
+      ],
+      [
+       0.7334,
+       0.0445
+      ],
+      [
+       0.7414,
+       0.0419
+      ],
+      [
+       0.7517,
+       0.0393
+      ],
+      [
+       0.7756,
+       0.0366
+      ],
+      [
+       0.7934,
+       0.034
+      ],
+      [
+       0.8103,
+       0.0314
+      ],
+      [
+       0.8379,
+       0.0262
+      ],
+      [
+       0.857,
+       0.0236
+      ],
+      [
+       0.8889,
+       0.0209
+      ],
+      [
+       0.9016,
+       0.0183
+      ],
+      [
+       0.9568,
+       0.0157
+      ],
+      [
+       1.0056,
+       0.0131
+      ],
+      [
+       1.0833,
+       0.0105
+      ],
+      [
+       1.131,
+       0.0079
+      ],
+      [
+       1.1966,
+       0.0052
+      ],
+      [
+       1.3637,
+       0.0026
+      ],
+      [
+       1.7647,
+       0.0
+      ]
+     ],
+     "p_better": {
+      "gemini_live_adapter__gemini_4_live_vad_default_activity_end": 1.0,
+      "gradium_streaming_adapter__default": 1.0,
+      "inworld_sava_adapter__sava_1beae7c1dd0df6b0f92030644fc905eb087dc6a0": 0.7005,
+      "live_kit_turn_detector_adapter__turn_detector_v1.1": 0.0,
+      "live_kit_turn_detector_mini_adapter__86671b0895": 0.0,
+      "openai_realtime2_adapter__gpt_realtime_2_semantic_vad_auto": 0.999,
+      "smart_turn_audio_adapter__cb4f57229a": 0.993,
+      "smart_turn_ko_adapter__aa26db7dad": 0.629,
+      "soniox_streaming_adapter__stt_rt_preview": 0.802,
+      "ultra_vad_adapter__920c72c9d9": 0.9505,
+      "vap_adapter__d8cef83e57": 1.0,
+      "vad_baseline": 1.0
+     }
+    },
+    "test": {
+     "metrics": {
+      "lat@2%": 3.2985,
+      "lat@5%": 2.2917,
+      "lat@10%": 1.4535,
+      "fcr@300ms": 0.6531,
+      "fcr@600ms": 0.4
+     },
+     "ci95": {
+      "lat@2%": [
+       2.2376,
+       3.5
+      ],
+      "lat@5%": [
+       1.6955,
+       2.5
+      ],
+      "lat@10%": [
+       1.08,
+       1.8838
+      ],
+      "fcr@300ms": [
+       0.581,
+       0.7185
+      ],
+      "fcr@600ms": [
+       0.3165,
+       0.4575
+      ]
+     },
+     "policy": {
+      "threshold": 0.89,
+      "action_delay": 0.8,
+      "timeout": 2.5,
+      "cutoff_rate": 0.04897959183673469,
+      "mean_latency": 2.29175,
+      "timeout_rate": 0.8775
+     },
+     "p90_latency": 2.5,
+     "turn_cutoff_rate": 0.0225,
+     "pause_survival": [
+      {
+       "bin": "0.2-0.5s",
+       "n": 116,
+       "survival": 1.0
+      },
+      {
+       "bin": "0.5-1s",
+       "n": 75,
+       "survival": 0.9866666666666667
+      },
+      {
+       "bin": "1-2s",
+       "n": 37,
+       "survival": 0.8648648648648649
+      },
+      {
+       "bin": "2-5s",
+       "n": 17,
+       "survival": 0.6470588235294117
+      }
+     ],
+     "by_tag": [
+      {
+       "tag": "connective_ending",
+       "n": 40,
+       "cutoff_rate": 0.075
+      },
+      {
+       "tag": "filler",
+       "n": 3,
+       "cutoff_rate": 0.0
+      },
+      {
+       "tag": "final_ending",
+       "n": 74,
+       "cutoff_rate": 0.0945945945945946
+      },
+      {
+       "tag": "other",
+       "n": 128,
+       "cutoff_rate": 0.015625
+      }
+     ],
+     "binary": null,
+     "pareto": [
+      [
+       0.2,
+       0.8
+      ],
+      [
+       0.228,
+       0.7429
+      ],
+      [
+       0.2455,
+       0.7388
+      ],
+      [
+       0.272,
+       0.7224
+      ],
+      [
+       0.3,
+       0.6531
+      ],
+      [
+       0.3245,
+       0.6041
+      ],
+      [
+       0.342,
+       0.6
+      ],
+      [
+       0.363,
+       0.5918
+      ],
+      [
+       0.3875,
+       0.5796
+      ],
+      [
+       0.4,
+       0.5265
+      ],
+      [
+       0.421,
+       0.4898
+      ],
+      [
+       0.4385,
+       0.4857
+      ],
+      [
+       0.454,
+       0.4816
+      ],
+      [
+       0.475,
+       0.4735
+      ],
+      [
+       0.4885,
+       0.4612
+      ],
+      [
+       0.5,
+       0.4571
+      ],
+      [
+       0.5155,
+       0.4531
+      ],
+      [
+       0.5175,
+       0.4327
+      ],
+      [
+       0.535,
+       0.4286
+      ],
+      [
+       0.562,
+       0.4204
+      ],
+      [
+       0.565,
+       0.4122
+      ],
+      [
+       0.5695,
+       0.4082
+      ],
+      [
+       0.5755,
+       0.4041
+      ],
+      [
+       0.5905,
+       0.4
+      ],
+      [
+       0.614,
+       0.3755
+      ],
+      [
+       0.6315,
+       0.3714
+      ],
+      [
+       0.6587,
+       0.3673
+      ],
+      [
+       0.659,
+       0.3633
+      ],
+      [
+       0.677,
+       0.3551
+      ],
+      [
+       0.683,
+       0.3469
+      ],
+      [
+       0.697,
+       0.3388
+      ],
+      [
+       0.7,
+       0.298
+      ],
+      [
+       0.7105,
+       0.2857
+      ],
+      [
+       0.728,
+       0.2816
+      ],
+      [
+       0.7578,
+       0.2776
+      ],
+      [
+       0.7622,
+       0.2694
+      ],
+      [
+       0.7727,
+       0.2612
+      ],
+      [
+       0.781,
+       0.2571
+      ],
+      [
+       0.7825,
+       0.2531
+      ],
+      [
+       0.7952,
+       0.249
+      ],
+      [
+       0.807,
+       0.2408
+      ],
+      [
+       0.8245,
+       0.2367
+      ],
+      [
+       0.8415,
+       0.2286
+      ],
+      [
+       0.8485,
+       0.2245
+      ],
+      [
+       0.854,
+       0.2204
+      ],
+      [
+       0.8815,
+       0.2163
+      ],
+      [
+       0.888,
+       0.2122
+      ],
+      [
+       0.911,
+       0.2082
+      ],
+      [
+       0.923,
+       0.2041
+      ],
+      [
+       0.9348,
+       0.2
+      ],
+      [
+       0.9453,
+       0.1918
+      ],
+      [
+       0.9698,
+       0.1837
+      ],
+      [
+       0.989,
+       0.1796
+      ],
+      [
+       1.0048,
+       0.1755
+      ],
+      [
+       1.0118,
+       0.1714
+      ],
+      [
+       1.0345,
+       0.1673
+      ],
+      [
+       1.0677,
+       0.1633
+      ],
+      [
+       1.073,
+       0.1592
+      ],
+      [
+       1.0853,
+       0.1551
+      ],
+      [
+       1.108,
+       0.151
+      ],
+      [
+       1.134,
+       0.1469
+      ],
+      [
+       1.1675,
+       0.1429
+      ],
+      [
+       1.1885,
+       0.1388
+      ],
+      [
+       1.195,
+       0.1347
+      ],
+      [
+       1.2235,
+       0.1306
+      ],
+      [
+       1.2305,
+       0.1265
+      ],
+      [
+       1.269,
+       0.1224
+      ],
+      [
+       1.3025,
+       0.1184
+      ],
+      [
+       1.4038,
+       0.1143
+      ],
+      [
+       1.423,
+       0.1061
+      ],
+      [
+       1.434,
+       0.102
+      ],
+      [
+       1.4535,
+       0.098
+      ],
+      [
+       1.473,
+       0.0939
+      ],
+      [
+       1.7435,
+       0.0898
+      ],
+      [
+       1.78,
+       0.0857
+      ],
+      [
+       1.7913,
+       0.0776
+      ],
+      [
+       1.87,
+       0.0735
+      ],
+      [
+       1.9075,
+       0.0694
+      ],
+      [
+       1.948,
+       0.0653
+      ],
+      [
+       1.9825,
+       0.0612
+      ],
+      [
+       2.192,
+       0.0571
+      ],
+      [
+       2.2113,
+       0.0531
+      ],
+      [
+       2.2917,
+       0.049
+      ],
+      [
+       2.304,
+       0.0449
+      ],
+      [
+       2.313,
+       0.0408
+      ],
+      [
+       2.324,
+       0.0367
+      ],
+      [
+       2.376,
+       0.0327
+      ],
+      [
+       2.428,
+       0.0286
+      ],
+      [
+       2.5,
+       0.0245
+      ],
+      [
+       3.0,
+       0.0204
+      ],
+      [
+       3.2985,
+       0.0163
+      ],
+      [
+       3.383,
+       0.0122
+      ],
+      [
+       3.5,
+       0.0082
+      ]
+     ],
+     "p_better": {
+      "gemini_live_adapter__gemini_4_live_vad_default_activity_end": 0.9685,
+      "live_kit_turn_detector_mini_adapter__86671b0895": 0.6005,
+      "smart_turn_audio_adapter__cb4f57229a": 0.764,
+      "smart_turn_ko_adapter__aa26db7dad": 0.422,
+      "vad_baseline": 0.9685
      }
     }
    }
@@ -4652,6 +5552,7 @@
       "openai_realtime2_adapter__gpt_realtime_2_semantic_vad_auto": 0.7575,
       "smart_turn_audio_adapter__cb4f57229a": 0.431,
       "smart_turn_ko_adapter__aa26db7dad": 0.292,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.198,
       "ultra_vad_adapter__920c72c9d9": 0.433,
       "vap_adapter__d8cef83e57": 0.63,
       "vad_baseline": 0.981
@@ -5100,6 +6001,7 @@
       "openai_realtime2_adapter__gpt_realtime_2_semantic_vad_auto": 0.978,
       "smart_turn_audio_adapter__cb4f57229a": 0.504,
       "smart_turn_ko_adapter__aa26db7dad": 0.0745,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.0495,
       "soniox_streaming_adapter__stt_rt_preview": 0.567,
       "vap_adapter__d8cef83e57": 0.947,
       "vad_baseline": 0.9965
@@ -5424,6 +6326,7 @@
       "openai_realtime2_adapter__gpt_realtime_2_semantic_vad_auto": 0.78,
       "smart_turn_audio_adapter__cb4f57229a": 0.0545,
       "smart_turn_ko_adapter__aa26db7dad": 0.002,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.0,
       "soniox_streaming_adapter__stt_rt_preview": 0.37,
       "ultra_vad_adapter__920c72c9d9": 0.053,
       "vad_baseline": 0.991
@@ -5588,6 +6491,7 @@
       "openai_realtime2_adapter__gpt_realtime_2_semantic_vad_auto": 0.083,
       "smart_turn_audio_adapter__cb4f57229a": 0.0015,
       "smart_turn_ko_adapter__aa26db7dad": 0.001,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.0,
       "soniox_streaming_adapter__stt_rt_preview": 0.019,
       "ultra_vad_adapter__920c72c9d9": 0.0035,
       "vap_adapter__d8cef83e57": 0.009
@@ -5740,7 +6644,8 @@
       "gemini_live_adapter__gemini_4_live_vad_default_activity_end": 0.5,
       "live_kit_turn_detector_mini_adapter__86671b0895": 0.0425,
       "smart_turn_audio_adapter__cb4f57229a": 0.045,
-      "smart_turn_ko_adapter__aa26db7dad": 0.0
+      "smart_turn_ko_adapter__aa26db7dad": 0.0,
+      "smart_turn_ko_step690_adapter__8a5ade55f2": 0.0315
      }
     }
    }

@@ -213,6 +213,8 @@
         <p>Smart Turn v3.2를 LLM 대본 + TTS 합성 데이터로 미세조정했습니다. 원래 모델보다 Test Lat@5%가 짧고, 짝지은 bootstrap에서 앞설 확률이 95% 이상일 때만 개선으로 봅니다.</p>
         <p><strong>결과:</strong> Validation Lat@5% 734 → 691 ms(앞설 확률 96.9%, 이 세트로 체크포인트를 골라 낙관적), Test 2,356 → 2,170 ms(앞설 확률 75.9%).
           <strong>미리 정한 기준(Test 95%)에 못 미쳐 개선으로 보지 않습니다.</strong></p>
+        <p><strong>체크포인트 규칙:</strong> 미리 정한 규칙은 "Lat@5% 최솟값, 단 10 ms 안이면 Lat@10%가 짧은 것"이었는데, 처음 공개한 파일(step 345)은 최솟값만 보고 골랐습니다.
+          규칙대로면 step 690(Validation 700 ms, Lat@10% 486 ms)이라 함께 실었습니다. Test 2,292 ms, Smart Turn보다 앞설 확률 76.4%로 결론은 같습니다.</p>
       </article>
     </div>
   </section>

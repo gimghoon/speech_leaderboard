@@ -175,6 +175,7 @@
 | 2026-12-11 | Test 원천 = YODAS2(Emilia-YODAS는 gated). 화자 분리 = Silero VAD + wespeaker 임베딩 군집(pyannote 3.1 접근 승인 전) |
 | 2026-12-11 | 미세조정 체크포인트 = lr 2e-5, 증류 0.3, 3 epoch 중 Validation Lat@5%가 가장 짧은 step (세 설정 중) |
 | 2026-12-11 | Test 결과를 그대로 공개(모든 모델이 VAD 기준선 수준이라는 발견으로 보고) |
+| 2026-12-11 | 체크포인트 규칙대로 고른 step 690을 함께 공개·채점(공개 기본 파일 step 345는 그대로 둠) |
 
 **기본값으로 둔 것(바꿀 수 있음):** 씨앗 텍스트 KLUE-WoS, Test 약 400개, 상용 모델 Validation 결과는 LiveKit 측정 재사용, 새 마감일 미정.
 
@@ -204,6 +205,16 @@ Validation Lat@5%가 가장 짧은 lr 2e-5/증류 0.3의 step 345를 골랐다(L
   - 따라서 정답 자체가 국소 단서로 구분하기 어려운 것으로 본다. 유튜브 일상 대화에서는 완결된 문장 뒤에 쉬고 이어 말하는 hold가 많아
     말차례 끝과 구분되지 않는다(상담 통화인 Validation의 hold는 주로 문장 중간). Smart Turn이 hold를 "끝남"으로 보는 비율은
     Test 45%, Validation 24%이고, eot를 "끝남"으로 보는 비율은 Test 56%, Validation 80%다.
+- **체크포인트 규칙을 지키지 못한 점과 바로잡은 것:** 5장 규칙은 "Lat@5% 최솟값, ±10ms 안이면 Lat@10%가 짧은 것"인데 학습 코드가
+  최솟값만 골라 step 345를 공개했다. 같은 설정의 step 690은 Lat@5% 700ms(9.6ms 차이), Lat@10% 486ms(step 345는 534ms)라 규칙대로면 step 690이다.
+  step 690을 HF에 별도 파일(`smart-turn-ko-v4-step690.onnx`)로 올려 같은 방식으로 채점했다.
+
+  | | Validation Lat@5% | Validation Lat@10% | Test Lat@5% | Test AUC | Smart Turn보다 나을 확률 (Val / Test) |
+  |---|---|---|---|---|---|
+  | step 345 (공개 기본) | 691ms | 534ms | 2,170ms | 0.569 | 96.9% / 75.9% |
+  | **step 690 (규칙대로)** | 700ms | 486ms | 2,292ms | 0.575 | 99.3% / 76.4% |
+
+  두 체크포인트끼리는 차이가 없다(step 690이 나을 확률 Validation 62.9%, Test 42.2%). **어느 쪽이든 Test 기준에 못 미쳐 결론은 같다.**
 - **결론:** 이 Test는 "분야가 바뀌면 모든 모델이 크게 무너진다"는 것을 보여 주지만, 모델 사이의 차이나 미세조정 효과를 가려내지는 못한다.
   사람이 녹음·라벨링한 Test(9장)가 여전히 필요하다.
 - **직접 돌리지 못한 것:** LiveKit v1.1은 LiveKit 클라우드 키가 필요해 Test 결과가 없다. 상용 모델은 Validation(LiveKit 측정)만 있다.

@@ -51,12 +51,13 @@ KNOWN = [
     ("gemini_live", "frontier", "ours"),
 ]
 
-NOTES = {
+NOTES = {  # first matching prefix wins, so longer prefixes go first
     "gemini_live": "서버 VAD의 말 끝 이벤트(ACTIVITY_END) 시각, 0/1",
     "openai_realtime": "semantic VAD의 말 끝 이벤트 시각, 0/1",
     "soniox": "말차례 종료 토큰 시각, 0/1",
     "vad_baseline": "침묵이 d초 이어지면 응답",
-    "smart_turn_ko": "Validation으로 체크포인트를 골라 Validation 점수는 낙관적 — Test로 비교",
+    "smart_turn_ko_step690": "미리 정한 규칙(±10ms면 Lat@10% 짧은 쪽)대로 고른 체크포인트. Validation 점수는 낙관적",
+    "smart_turn_ko": "공개 기본 파일(step 345, Lat@5% 최솟값). Validation으로 골라 Validation 점수는 낙관적 — Test로 비교",
 }
 
 
