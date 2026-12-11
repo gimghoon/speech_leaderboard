@@ -279,3 +279,4 @@ nav::-webkit-scrollbar { display: none; }
 .mrow .mout { font-weight: 650; font-size: 12px; } .mrow .mout.bad { fill: #e24b4a; } .mrow .mout.ok { fill: var(--good); } .mrow .mout.late { fill: var(--text-2); }
 .mrow .mpol { font-size: 10.5px; }
 .mrow .max { stroke: var(--axis); } .mrow .mtick { font-size: 10.5px; }
+
