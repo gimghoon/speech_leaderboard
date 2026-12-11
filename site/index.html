@@ -47,9 +47,10 @@
     <h3>Test 결과 요약</h3>
     <ul class="brief">
       <li>Test(유튜브 일상 대화): 모든 모델 Lat@5% 1.9~2.5s</li>
-      <li>쉼 직후 한 번만 판단(Point) → VAD 수준</li>
+      <li>Test hold가 훨씬 김 (1초 넘는 hold 20% vs Validation 3%) → 끊지 않으려면 timeout을 길게 둘 수밖에 없음</li>
+      <li>쉼 직후 한 번만 판단(Point) → VAD에 가까움</li>
       <li>쉼 동안 계속 판단(Streaming) → 가장 잘 버팀 (SAVA 1,900ms)</li>
-      <li>원인 아님: 배경음 · 화자 분리 · 늘인 eot</li>
+      <li>이것만으로는 설명 안 됨: 배경음 · 화자 분리 · 늘인 eot</li>
     </ul>
     <div class="table-scroll">
       <table class="lb" id="lb-table">
@@ -72,6 +73,8 @@
     <p class="table-foot" id="lb-foot"></p>
     <ul class="brief small">
       <li>LiveKit: LiveKit이 올린 예측을 다시 채점</li>
+      <li>†: 체크포인트를 Validation으로 고름 (Validation 점수가 낙관적)</li>
+      <li>Frontier: 실제로 답을 시작하는 시점, 기본 설정 그대로</li>
       <li>Ours: 직접 실행 (Test는 전부)</li>
       <li>Test "–": 미실행 (API 키·상용), ultraVAD는 메모리 부족</li>
     </ul>
@@ -165,7 +168,7 @@
           <tr><td>Open model</td><td>Smart Turn v3.2 · ultraVAD</td><td>Audio</td><td>Point</td></tr>
           <tr><td>Open model</td><td>Inworld SAVA · VAP</td><td>Audio</td><td>Streaming</td></tr>
           <tr><td>Commercial STT</td><td>Soniox · Gradium</td><td>Audio</td><td>Binary</td></tr>
-          <tr><td>Frontier</td><td>OpenAI GPT Realtime 2 · Gemini Live</td><td>Audio</td><td>Binary</td></tr>
+          <tr><td>Frontier</td><td>OpenAI GPT Realtime 2 (semantic VAD, auto) · Gemini Live (default VAD)</td><td>Audio</td><td>Binary</td></tr>
           <tr><td>Fine-tuned</td><td><a href="https://huggingface.co/gimghoon/smart-turn-ko-v4">Smart Turn KO v4</a> (step 345 · 690)</td><td>Audio</td><td>Point</td></tr>
         </tbody>
       </table>
@@ -219,7 +222,7 @@ python -m eot_harness.extras &lt;span_set_dir&gt; --pairs --tags &lt;span_set_di
       <li><strong>Test 만들기:</strong> <a href="https://huggingface.co/datasets/espnet/yodas2.1">YODAS2</a> (CC BY 4.0) · <a href="https://huggingface.co/openai/whisper-large-v3-turbo">Whisper large-v3-turbo</a> · <a href="https://github.com/snakers4/silero-vad">Silero VAD</a> · <a href="https://huggingface.co/pyannote/wespeaker-voxceleb-resnet34-LM">wespeaker</a> · Gemini</li>
       <li><strong>Train 만들기:</strong> <a href="https://huggingface.co/datasets/klue/klue">KLUE-WoS</a> (CC BY-SA 4.0) · Gemini · <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base">Qwen3-TTS</a> · <a href="https://www.openslr.org/40/">Zeroth-Korean</a> (참고 목소리)</li>
       <li><strong>비교 모델:</strong> <a href="https://huggingface.co/pipecat-ai/smart-turn-v3">Smart Turn v3.2</a> (BSD-2) · Inworld SAVA · VAP · ultraVAD · LiveKit Turn Detector · <a href="https://ai.google.dev/gemini-api/docs/live">Gemini Live</a> · <a href="https://platform.openai.com/docs/guides/realtime-vad">OpenAI Realtime</a></li>
-      <li><strong>관련 연구:</strong> <a href="https://arxiv.org/abs/2608.25218">TurnBench, IEEE SLT 2026</a> · <a href="https://aclanthology.org/2020.findings-emnlp.268/">TurnGPT, EMNLP Findings 2020</a></li>
+      <li><strong>관련 연구:</strong> <a href="https://arxiv.org/abs/2608.25218">TurnBench, arXiv 2026</a> · <a href="https://aclanthology.org/2020.findings-emnlp.268/">TurnGPT, EMNLP Findings 2020</a></li>
     </ul>
   </section>
 
@@ -237,6 +240,6 @@ python -m eot_harness.extras &lt;span_set_dir&gt; --pairs --tags &lt;span_set_di
 
 <div class="tooltip" id="tooltip" role="status" aria-live="polite" hidden></div>
 <script src="demo.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

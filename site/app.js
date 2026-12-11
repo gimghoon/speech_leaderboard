@@ -101,7 +101,10 @@
       if (rk === 0) tr.className = "top";
       const r = res(row) || {};
       tr.appendChild(el("td", { class: "num" }, rk >= 0 ? String(rk + 1) : "–"));
-      tr.appendChild(el("td", { class: "model" }, row.name));
+      const mtd = el("td", { class: "model" }, row.name);
+      const sfx = /^smart_turn_ko/.test(row.run_id) ? " †" : /^gemini_live/.test(row.run_id) ? " (default VAD)" : /^openai_realtime/.test(row.run_id) ? " (semantic VAD, auto)" : "";
+      if (sfx) mtd.appendChild(el("span", { class: "muted" }, sfx));
+      tr.appendChild(mtd);
       const kt = el("td"); kt.appendChild(kindBadge(row.kind)); tr.appendChild(kt);
       tr.appendChild(el("td", { class: "decision" }, decision(row.run_id)));
       const ci = r.ci95 || {};
