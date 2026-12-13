@@ -118,6 +118,8 @@
     </div>
     <ul class="brief">
       <li>개선 기준: Test에서 앞설 확률 ≥ 95% (결과 보기 전에 정함) → 미달</li>
+      <li>앞설 확률: Test 말차례 400개를 중복 허용해 다시 뽑고 두 모델의 Lat@5%를 비교하기를 1,000번 반복했을 때, Fine-tuned가 더 빨랐던 비율</li>
+      <li>75.9%의 뜻: 네 번에 한 번은 Smart Turn이 더 빨랐음 → 운으로 생긴 차이일 수 있음</li>
       <li>Validation 점수는 체크포인트를 Validation으로 골라서 낙관적</li>
       <li>step 345는 동점 규칙을 놓쳐 고른 것 → 규칙대로 고른 step 690도 공개, 결론 같음</li>
     </ul>

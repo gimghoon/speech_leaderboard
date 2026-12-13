@@ -14,7 +14,7 @@
     <a class="brand" href="#top">말차례 종료 판단 <span class="brand-sub">Korean EOT Leaderboard</span></a>
     <nav aria-label="섹션">
       <a href="#leaderboard">리더보드</a>
-      <a href="#task">과제</a>
+      <a href="#task">문제 정의</a>
       <a href="#evaluation">평가</a>
       <a href="#data">데이터</a>
       <a href="#baselines">비교 모델</a>
@@ -45,14 +45,6 @@
       <li>[ ] = 95% CI</li>
       <li>Measured by: Validation 점수 출처 (LiveKit = eot-bench 공개 예측) · Test 점수는 모두 직접 실행</li>
     </ul>
-    <h3>Test 결과 요약</h3>
-    <ul class="brief">
-      <li>Test(유튜브 일상 대화): 모든 모델 Lat@5% 1.9~2.5s</li>
-      <li>Test hold가 훨씬 김 (1초 넘는 hold 20% vs Validation 3%) → 끊지 않으려면 timeout을 길게 둘 수밖에 없음</li>
-      <li>쉼 직후 한 번만 판단(Point) → VAD에 가까움</li>
-      <li>쉼 동안 계속 판단(Streaming) → 가장 잘 버팀 (SAVA 1,900ms)</li>
-      <li>이것만으로는 설명 안 됨: 배경음 · 화자 분리 · 늘인 eot</li>
-    </ul>
     <div class="table-scroll">
       <table class="lb" id="lb-table">
         <thead>
@@ -80,6 +72,15 @@
       <li>Test "–": 미실행 (API 키·상용), ultraVAD는 메모리 부족</li>
     </ul>
 
+    <h3>Test 결과 요약</h3>
+    <ul class="brief">
+      <li>Test(유튜브 일상 대화): 모든 모델 Lat@5% 1.9~2.5s</li>
+      <li>Test hold가 훨씬 김 (1초 넘는 hold 20% vs Validation 3%) → 끊지 않으려면 timeout을 길게 둘 수밖에 없음</li>
+      <li>쉼 직후 한 번만 판단(Point) → VAD에 가까움</li>
+      <li>쉼 동안 계속 판단(Streaming) → 가장 잘 버팀 (SAVA 1,900ms)</li>
+      <li>이것만으로는 설명 안 됨: 배경음 · 화자 분리 · 늘인 eot</li>
+    </ul>
+
     <figure class="chart-card wide">
       <figcaption>
         <span class="chart-title">False cutoff – latency (Validation)</span>
@@ -102,7 +103,7 @@
   </section>
 
   <section id="task" class="wrap">
-    <h2>과제</h2>
+    <h2>문제 정의</h2>
     <div class="task-grid">
       <ul class="brief">
         <li><strong>Input:</strong> 한 사람의 말차례 음성 (그 시점까지의 음성만)</li>
@@ -175,13 +176,11 @@
         </tbody>
       </table>
     </div>
-    <h3>Fine-tuning 판단</h3>
+    <h3>판단 방식</h3>
     <ul class="brief">
-      <li><strong>개선 기준:</strong> Test에서 Smart Turn v3.2보다 앞설 확률 ≥ 95% (결과 보기 전에 정함)</li>
-      <li><strong>결과:</strong> 75.9% (step 690: 76.4%) → 개선으로 보지 않음</li>
-      <li><strong>앞설 확률:</strong> Test 말차례 400개를 중복 허용해 다시 뽑고 두 모델의 Lat@5%를 비교하기를 1,000번 반복했을 때, KO가 더 빨랐던 비율</li>
-      <li><strong>75.9%의 뜻:</strong> 네 번에 한 번은 Smart Turn이 더 빨랐음 → 운으로 생긴 차이일 수 있음</li>
-      <li><strong>Validation 96.9%와 다른 이유:</strong> Validation으로 체크포인트를 골라서 낙관적</li>
+      <li><strong>Point:</strong> 쉼 0.2s 시점에 p를 한 번 계산 → 넘으면 응답, 아니면 timeout까지 기다림 (Smart Turn · LiveKit · ultraVAD)</li>
+      <li><strong>Streaming:</strong> 쉼 동안 0.1s마다 p를 다시 계산 → 쉼이 길어지는 중에도 끝을 알아챌 수 있음 (SAVA · VAP)</li>
+      <li><strong>Binary:</strong> 확률 없이 "끝났다" 신호(0/1)만 냄 → 신호 시각이 곧 응답 (상용 STT · Frontier)</li>
     </ul>
   </section>
 
