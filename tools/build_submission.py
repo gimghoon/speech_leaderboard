@@ -58,9 +58,9 @@ def main() -> None:
     for k in ["start", "train", "finetune", "types", "data", "next"]:
         part = R[k].replace(f'id="{k}"', f'id="r-{k}"')
         rparts.append(part)
-    rblock = "".join(rparts).replace('href="index.html#listen"', 'href="#listen"').replace('href="index.html"', 'href="#top"')
+    rblock = "".join(rparts).replace('href="index.html"', 'href="#top"')
 
-    order = [S["hero"], S["task"], pipeline, S["baselines"], S["data"], metrics, S["leaderboard"], S["listen"], rblock, S["submit"], S["references"]]
+    order = [S["hero"], S["task"], pipeline, S["baselines"], S["data"], metrics, S["leaderboard"], rblock, S["submit"], S["references"]]
     main_html = '<main id="top">\n' + "".join(order) + "</main>\n"
 
     nav = """    <nav aria-label="섹션">
@@ -70,7 +70,6 @@ def main() -> None:
       <a href="#data">데이터</a>
       <a href="#evaluation">평가</a>
       <a href="#leaderboard">리더보드</a>
-      <a href="#listen">들어 보기</a>
       <a href="#results">참가 결과</a>
       <a href="#submit">재현</a>
     </nav>"""
@@ -96,11 +95,10 @@ def main() -> None:
             " return k in window.__DATA ? Promise.resolve({ ok: true, json: () => Promise.resolve(window.__DATA[k]) }) : f(u, o); }; })();\n</script>\n")
 
     foot = idx[idx.index("<footer"): idx.index("<script src=")]
-    rscript = res[res.index("<script>\nfetch(\"analysis.json\""): res.index("</body>")]
     body_end = (shim
                 + "<script>\n" + (SITE / "demo.js").read_text(encoding="utf-8") + "\n</script>\n"
                 + "<script>\n" + (SITE / "app.js").read_text(encoding="utf-8") + "\n</script>\n"
-                + rscript + "</body>\n</html>\n")
+                + "</body>\n</html>\n")
     html = head + main_html + "\n" + foot + body_end
     for bad in ['href="results.html"', 'href="index.html', 'src="audio/', 'style.css?v', 'src="app.js', 'src="demo.js']:
         assert bad not in html, bad

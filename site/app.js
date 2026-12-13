@@ -418,7 +418,7 @@
   }
 
   // ---------------------------------------------------------------- boot
-  fetch("leaderboard.json", { cache: "no-cache" }).then((r) => r.json()).then((d) => {
+  if (document.getElementById("lb-table")) fetch("leaderboard.json", { cache: "no-cache" }).then((r) => r.json()).then((d) => {
     DATA = d;
     byId = Object.fromEntries(d.rows.map((r) => [r.run_id, r]));
     rankOrder().forEach((id) => { if (DEFAULT_CURVE.some((re) => re.test(id))) select(id, true); });
@@ -429,8 +429,8 @@
     console.error(e);
     document.querySelector("#lb-table tbody").innerHTML = '<tr><td colspan="9">leaderboard.json을 불러오지 못했습니다. 로컬에서는 <code>python -m http.server --directory site</code>로 여세요.</td></tr>';
   });
-  fetch("viewer.json", { cache: "no-cache" }).then((r) => r.json()).then((items) => { renderViewer(items); rescroll(); }).catch((e) => {
+  if (document.getElementById("scenes")) fetch("viewer.json", { cache: "no-cache" }).then((r) => r.json()).then((items) => { renderViewer(items); rescroll(); }).catch((e) => {
     console.error(e);
-    document.getElementById("scenes").textContent = "들어 보기 자료(viewer.json)를 불러오지 못했습니다.";
+    document.getElementById("scenes").textContent = "장면 자료(viewer.json)를 불러오지 못했습니다.";
   });
 })();

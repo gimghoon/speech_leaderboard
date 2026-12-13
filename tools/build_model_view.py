@@ -160,30 +160,28 @@ def analyze(decisions: dict) -> dict:
     return out
 
 
+# Section 5 demo: pauses that every model got wrong (Lat@5% rules) and whose wording also points the
+# other way, so the label itself may be debatable. Picked by hand from those lists; not human-checked.
+AMBIGUOUS = [
+    ("validation", "ko__157", 0, "말끝을 흐려 끝난 듯 들리지만, 1.6초 뒤 같은 사람이 이어 말함 → 모든 모델이 끊음"),
+    ("test", "yt_N-cV6IuZobI_002723", 0, "완결된 문장 뒤 4.7초 침묵, 그 뒤 같은 사람이 이어 말함 → 모든 모델이 끊음 (대부분 2.5초 timeout에서)"),
+    ("test", "yt_gOW-9zB3p9E_005376", 1, "‘~같은데…’로 흐려 이어질 듯 들리지만 정답은 eot → 모든 모델이 timeout까지 기다림"),
+    ("test", "yt_v2I7xqlKLT8_014524", 0, "말이 중간에 끊긴 채 상대가 말을 시작해 정답은 eot → 모든 모델이 timeout까지 기다림"),
+]
+
+
 def choose(decisions: dict) -> list[dict]:
-    """Deterministic picks: the first pause (by id order) meeting each condition."""
+    """The AMBIGUOUS pauses, after checking that every model (Gemini Live aside) got each one wrong."""
     picks = []
-    v, t = frame(decisions, "validation"), frame(decisions, "test")
-    def first(df, cond, why, s):
-        x = df[cond].sort_values(["duration"], ascending=False) if "duration" in df else df[cond]
-        x = x.sort_values("id", key=lambda c: c.str.extract(r"(\d+)$")[0].astype(int))
-        if len(x):
-            r = x.iloc[0]
-            picks.append({"set": s, "id": r["id"], "span_index": int(r["span_index"]), "why": why})
-    H, E = v.label == "hold", v.label == "eot"
-    tag = v.get("tag")
-    first(v, H & (tag == "final_ending") & v["Smart Turn v3.2|cut"] & ~v["Fine-tuned (KO)|cut"] & (v.duration >= 0.6),
-          "‘~요’ 뒤 hold: Smart Turn은 끊고 Fine-tuned는 기다림", "validation")
-    first(v, H & ~v["Smart Turn v3.2|cut"] & v["Fine-tuned (KO)|cut"] & (v.duration >= 0.6),
-          "문장이 끝난 뒤 hold: Fine-tuned와 LiveKit은 끊고 Smart Turn은 기다림", "validation")
-    first(v, E & v["LiveKit v1.1|detect"] & ~v["Gemini Live|detect"] & v["Inworld SAVA|detect"],
-          "eot: LiveKit·SAVA는 응답, Gemini Live는 timeout", "validation")
-    HT, ET = t.label == "hold", t.label == "eot"
-    first(t, ET & t["Inworld SAVA|detect"] & ~t["Smart Turn v3.2|detect"] & ~t["Fine-tuned (KO)|detect"],
-          "일상 대화 eot: SAVA는 응답, Point 모델은 timeout까지 기다림", "test")
-    alld = [c for c in t.columns if c.endswith("|detect") and not c.startswith("Gemini")]
-    first(t, ET & ~t[alld].any(axis=1),
-          "일상 대화 eot: 어떤 모델도 끝을 알아채지 못함 (Test eot의 23%)", "test")
+    for s, tid, k, why in AMBIGUOUS:
+        df = frame(decisions, s)
+        r = df[(df.id == tid) & (df.span_index == k)]
+        assert len(r) == 1, (tid, k)
+        r = r.iloc[0]
+        models = [c.split("|")[0] for c in df.columns if c.endswith("|cut") and not c.startswith("Gemini")]
+        wrong = all(r[m + "|cut"] for m in models) if r.label == "hold" else not any(r[m + "|detect"] for m in models)
+        assert wrong, (tid, k, "not wrong for every model")
+        picks.append({"set": s, "id": tid, "span_index": k, "why": why})
     return picks
 
 
