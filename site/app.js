@@ -1,4 +1,4 @@
-/* Leaderboard, FCR-latency curve, breakdown tables and listening quiz.
+/* Leaderboard, FCR-latency curve, breakdown tables and listening scenes.
    Reads leaderboard.json (built by tools/build_site_data.py from the eot-bench fork) and viewer.json (tools/build_model_view.py). */
 (function () {
   "use strict";
@@ -9,6 +9,7 @@
   const KINDS = {
     rule: { label: "Rule", cls: "k-rule" },
     open: { label: "Open model", cls: "k-open" },
+    cloud: { label: "Cloud model", cls: "k-stt" },
     stt: { label: "Commercial STT", cls: "k-stt" },
     frontier: { label: "Frontier", cls: "k-frontier" },
     finetune: { label: "Fine-tuned", cls: "k-finetune" },
@@ -113,7 +114,8 @@
       tr.appendChild(el("td", { class: "num" }, pct(metric(row, PRIMARY, "fcr@600ms"))));
       const t = res(row, "test");
       tr.appendChild(t ? withCi(metric(row, "test", "lat@5%"), (t.ci95 || {})["lat@5%"], ms) : el("td", { class: "num muted" }, "–"));
-      tr.appendChild(el("td", { class: "measured" }, MEASURED[row.measured_by] || row.measured_by || "–"));
+      const who = MEASURED[row.measured_by] || row.measured_by || "–";
+      tr.appendChild(el("td", { class: "measured" }, t && row.measured_by === "livekit" ? `${who} · Test: Ours` : who));
       tbody.appendChild(tr);
     });
     document.querySelectorAll("#lb-table th.sortable").forEach((th) => {
@@ -302,7 +304,7 @@
       all.map((r) => [r.name].concat(budgets.map((b) => pct(stepAt(res(r).pareto, b))))));
   }
 
-  // ---------------------------------------------------------------- listening: quiz + real p_eot per model
+  // ---------------------------------------------------------------- listening: scenes with real p_eot per model
   // viewer.json (tools/build_model_view.py): each model's p_eot through the pause and its Lat@5% decision.
   function modelRow(m, it) {
     const W = 680, RH = 54, L = 168, R = 664, top = 8, bot = RH - 14;
@@ -358,48 +360,52 @@
   }
 
   function renderViewer(items) {
-    const box = document.getElementById("quiz");
+    const box = document.getElementById("scenes");
     box.replaceChildren();
     box.className = "viewer";
-    const score = { right: 0, done: 0 };
-    const scoreEl = document.getElementById("quiz-score");
+    const L = 168, R = 664;
     items.forEach((it, i) => {
       const card = el("div", { class: "q vcard" });
       const head = el("div", { class: "q-head" });
       head.append(el("span", null, `장면 ${i + 1}`), el("span", null, it.source));
+      const title = el("div", { class: "vtitle" }, it.why);
+      const truth = el("div", { class: "vtruth" });
+      truth.append(el("span", { class: "tag " + it.answer }, it.answer === "hold" ? "정답: hold" : "정답: eot"),
+        it.answer === "hold" ? ` ${it.pause}초 쉬고 다시 말함` : " 여기서 말차례 끝");
+      const text = el("div", { class: "text" }, it.text + (it.video ? ` · YouTube ${it.video}` : ""));
       const audio = el("audio", { preload: "none", src: it.src });
       const row = el("div", { class: "vrow" });
       const play = el("button", { class: "play", type: "button" }, "▶ 듣기");
       const prog = el("div", { class: "progress" }); const bar = el("div"); prog.appendChild(bar);
-      const bHold = el("button", { type: "button", disabled: "" }, "이어 말한다 (hold)");
-      const bEnd = el("button", { type: "button", disabled: "" }, "끝났다 (eot)");
-      const answers = el("div", { class: "answers" }); answers.append(bHold, bEnd);
-      row.append(play, answers);
-      const reveal = el("div", { class: "reveal" });
-      const models = el("div", { class: "models", hidden: "" });
-      let done = false;
-      audio.addEventListener("timeupdate", () => {
-        bar.style.width = Math.min(100, audio.currentTime / it.duration * 100) + "%";
-        if (!done && audio.currentTime >= it.stop_at) { audio.pause(); bHold.disabled = false; bEnd.disabled = false; play.textContent = "↺ 다시 듣기"; }
-      });
-      play.addEventListener("click", () => { if (!done) audio.currentTime = 0; audio.play().catch(() => {}); });
-      const answer = (guess) => {
-        if (done) return;
-        done = true; bHold.disabled = true; bEnd.disabled = true;
-        const right = guess === it.answer;
-        score.done += 1; if (right) score.right += 1;
-        scoreEl.textContent = `${items.length}개 중 ${score.done}개 풀이 · ${score.right}개 정답`;
-        reveal.replaceChildren(el("span", { class: right ? "ok" : "no" }, right ? "정답 · " : "오답 · "),
-          document.createTextNode(it.answer === "hold" ? `${it.pause}초 쉬고 다시 말함 (hold)` : "여기서 말차례 끝 (eot)"),
-          el("div", { class: "why" }, it.why), el("div", { class: "text" }, it.text + (it.video ? ` · YouTube ${it.video}` : "")));
-        models.hidden = false;
-        audio.play().catch(() => {}); play.textContent = "↺ 처음부터";
-      };
-      bHold.addEventListener("click", () => answer("hold"));
-      bEnd.addEventListener("click", () => answer("eot"));
+      row.append(play, prog);
+      const models = el("div", { class: "models" });
       models.appendChild(axisRow(it));
       it.models.forEach((m) => models.appendChild(modelRow(m, it)));
-      card.append(head, audio, row, prog, reveal, models);
+      // playhead: a vertical line across every row, at (clip time - pause start)
+      const heads = Array.from(models.querySelectorAll("svg.mrow")).map((g) => {
+        const vb = g.viewBox.baseVal;
+        const ln = sv("line", { x1: L, x2: L, y1: 0, y2: vb.height, class: "mplay", visibility: "hidden" });
+        g.appendChild(ln); return ln;
+      });
+      let raf = 0;
+      const tick = () => {
+        const t = audio.currentTime;
+        bar.style.width = Math.min(100, t / it.duration * 100) + "%";
+        const u = t - it.pause_start;
+        const show = u >= 0 && u <= it.view;
+        const xx = L + Math.max(0, Math.min(u, it.view)) / it.view * (R - L);
+        heads.forEach((h) => { h.setAttribute("x1", xx); h.setAttribute("x2", xx); h.setAttribute("visibility", show ? "visible" : "hidden"); });
+        if (!audio.paused) raf = requestAnimationFrame(tick);
+      };
+      audio.addEventListener("play", () => { play.textContent = "❚❚ 멈춤"; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); });
+      audio.addEventListener("pause", () => { play.textContent = "▶ 듣기"; tick(); });
+      audio.addEventListener("ended", () => { play.textContent = "↺ 다시 듣기"; });
+      play.addEventListener("click", () => {
+        if (!audio.paused) { audio.pause(); return; }
+        if (audio.ended) audio.currentTime = 0;
+        audio.play().catch(() => {});
+      });
+      card.append(head, title, truth, text, audio, row, models);
       box.appendChild(card);
     });
   }
@@ -425,6 +431,6 @@
   });
   fetch("viewer.json", { cache: "no-cache" }).then((r) => r.json()).then((items) => { renderViewer(items); rescroll(); }).catch((e) => {
     console.error(e);
-    document.getElementById("quiz").textContent = "들어 보기 자료(viewer.json)를 불러오지 못했습니다.";
+    document.getElementById("scenes").textContent = "들어 보기 자료(viewer.json)를 불러오지 못했습니다.";
   });
 })();

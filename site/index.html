@@ -43,6 +43,7 @@
     <ul class="brief">
       <li>순위: Validation Lat@5% (낮을수록 좋음)</li>
       <li>[ ] = 95% CI</li>
+      <li>Measured by: Validation 점수 출처 (LiveKit = eot-bench 공개 예측) · Test 점수는 모두 직접 실행</li>
     </ul>
     <h3>Test 결과 요약</h3>
     <ul class="brief">
@@ -164,7 +165,8 @@
         <thead><tr><th>Type</th><th>Models</th><th>Input</th><th>Decision</th></tr></thead>
         <tbody>
           <tr><td>Rule</td><td>VAD baseline</td><td>Silence</td><td>Rule</td></tr>
-          <tr><td>Open model</td><td>LiveKit Turn Detector v1.1 · v1.1-mini</td><td>Text</td><td>Point</td></tr>
+          <tr><td>Cloud model</td><td>LiveKit Turn Detector v1.1 (API key)</td><td>Audio + 직전 에이전트 발화</td><td>Point</td></tr>
+          <tr><td>Open model</td><td>LiveKit Turn Detector v1.1-mini</td><td>Audio (마지막 2s)</td><td>Point</td></tr>
           <tr><td>Open model</td><td>Smart Turn v3.2 · ultraVAD</td><td>Audio</td><td>Point</td></tr>
           <tr><td>Open model</td><td>Inworld SAVA · VAP</td><td>Audio</td><td>Streaming</td></tr>
           <tr><td>Commercial STT</td><td>Soniox · Gradium</td><td>Audio</td><td>Binary</td></tr>
@@ -184,14 +186,14 @@
   </section>
 
   <section id="listen" class="wrap">
-    <h2>들어 보기: 끝났을까, 이어 말할까?</h2>
+    <h2>들어 보기: 같은 쉼, 모델별 판단</h2>
     <ul class="brief">
-      <li>쉼이 시작되고 잠시 뒤 멈춤 → 끝났는지 맞혀 보기</li>
-      <li>답을 고르면: 모델별 실제 p_eot와 Lat@5% 규칙의 판단 (점선 = threshold, Point는 0.2s 값 하나)</li>
+      <li>장면마다 실제 정답과 모델별 p_eot (가로축 0s = 쉼 시작) · ▶ 듣기를 누르면 세로선이 소리를 따라감</li>
+      <li>주황 점선 = 각 모델의 Lat@5% threshold · Point 모델은 쉼 0.2s 시점 값 하나로 판단</li>
+      <li><span class="key bad">빨강</span> 말하는 중에 끊음 · <span class="key ok">초록</span> 끝을 알아채고 응답 · <span class="key late">회색</span> timeout까지 기다림</li>
       <li>장면은 규칙으로 고름 (Fine-tuned가 틀린 장면 포함) · 전체 결과는 표</li>
     </ul>
-    <p class="quiz-score" id="quiz-score" aria-live="polite"></p>
-    <div class="quiz" id="quiz"></div>
+    <div class="viewer" id="scenes"></div>
   </section>
 
   <section id="submit" class="wrap">

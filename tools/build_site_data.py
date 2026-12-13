@@ -35,11 +35,12 @@ HEADLINE = {
     "cutoff_at_600ms_latency": "fcr@600ms",
 }
 
-# kind: rule / open (open weights) / stt (commercial streaming STT) / frontier (speech-to-speech agent) / finetune
+# kind: rule / open (open weights) / cloud (hosted model, API key) / stt (commercial streaming STT) / frontier (speech-to-speech agent) / finetune
 # measured_by: livekit (predictions published in livekit/eot-bench) / ours / harness (computed from the spans)
 KNOWN = [
     ("vad_baseline", "rule", "harness"),
-    ("live_kit_turn_detector", "open", "livekit"),
+    ("live_kit_turn_detector_mini", "open", "livekit"),  # before the cloud v1.1 prefix
+    ("live_kit_turn_detector", "cloud", "livekit"),
     ("smart_turn_ko", "finetune", "ours"),  # before "smart_turn": prefixes match in order
     ("smart_turn", "open", "livekit"),
     ("ultra_vad", "open", "livekit"),
@@ -188,7 +189,7 @@ def main() -> None:
     print(f"wrote {args.out} and {md_path}: {len(out_rows)} models, sets={list(loaded)}")
 
 
-KIND_KO = {"rule": "규칙", "open": "공개 모델", "stt": "상용 STT", "frontier": "Frontier", "finetune": "미세조정"}
+KIND_KO = {"rule": "규칙", "open": "공개 모델", "cloud": "클라우드 모델", "stt": "상용 STT", "frontier": "Frontier", "finetune": "미세조정"}
 MEASURED_KO = {"livekit": "LiveKit 공개", "ours": "우리", "harness": "평가기 계산"}
 
 

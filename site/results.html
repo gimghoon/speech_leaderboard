@@ -30,7 +30,7 @@
       <li>Validation: 734 → 691ms로 빨라짐 (Validation으로 고른 체크포인트라 낙관적)</li>
       <li>Test(미리 정한 판단 기준): 앞설 확률 75.9% → <strong>개선으로 보지 않음</strong></li>
       <li>Test는 쉼이 길어서(1초 넘는 hold 20%) 모든 모델이 느려짐</li>
-      <li>대신 찾은 것: 모델 종류(Point · Streaming · 텍스트)마다 놓치는 쉼이 다르고, 정답 자체가 애매한 쉼이 많음</li>
+      <li>대신 찾은 것: 모델·판단 방식(Point · Streaming)마다 놓치는 쉼이 다르고, 정답 자체가 애매한 쉼이 많음</li>
     </ul>
   </section>
 
@@ -167,7 +167,7 @@
           <tr><td>Fine-tuned vs Smart Turn</td><td>Validation hold</td><td>고친 7 · 새로 끊은 7 (Number: 고친 4 · 끊은 0 / Final ending: 고친 2 · 끊은 5)</td></tr>
           <tr><td>Fine-tuned vs Smart Turn</td><td>Test eot</td><td>Fine-tuned만 알아챔 69 · Smart Turn만 6</td></tr>
           <tr><td>SAVA vs Smart Turn</td><td>Test eot</td><td>SAVA만 알아챔 153 · Smart Turn만 7</td></tr>
-          <tr><td>LiveKit v1.1 (text) vs Smart Turn (audio)</td><td>Validation hold</td><td>Final ending: LiveKit만 끊음 10 · Smart Turn만 6 / Number: LiveKit만 1 · Smart Turn만 6</td></tr>
+          <tr><td>LiveKit v1.1 (audio + agent context) vs Smart Turn (audio)</td><td>Validation hold</td><td>Final ending: LiveKit만 끊음 10 · Smart Turn만 6 / Number: LiveKit만 1 · Smart Turn만 6</td></tr>
           <tr><td>All models</td><td>Test eot</td><td>어떤 모델도 알아채지 못함 92 / 400 (23%)</td></tr>
         </tbody>
       </table>
@@ -175,7 +175,7 @@
     <ul class="brief">
       <li><strong>Fine-tuning:</strong> 숫자 쉼은 고쳤지만, 가장 큰 약점(문장 끝 뒤 hold)은 오히려 더 끊음 → 목표의 절반만 달성</li>
       <li><strong>Point vs Streaming:</strong> Test는 hold가 길어서 Point는 timeout까지 기다릴 수밖에 없음 · Streaming은 쉼 동안 계속 보며 끝을 알아챔 (모델 차이와 판단 방식 차이가 섞여 있음)</li>
-      <li><strong>텍스트 vs 음성:</strong> 각 규칙에서 텍스트 모델은 문장 끝 뒤 hold를, 음성 모델은 숫자 쉼을 더 끊음 → 서로 보완 가능</li>
+      <li><strong>LiveKit vs Smart Turn:</strong> 각 규칙에서 LiveKit은 문장 끝 뒤 hold를, Smart Turn은 숫자 쉼을 더 끊음 → 두 모델이 놓치는 쉼이 다름 (둘 다 음성 모델 · LiveKit은 직전 에이전트 발화도 봄)</li>
       <li>장면으로 듣기: <a href="index.html#listen">리더보드 · 들어 보기</a> (장면 1, 2, 4, 5)</li>
     </ul>
   </section>
@@ -232,7 +232,7 @@
     <ul class="brief small">
       <li><strong>허용 구간 평가:</strong> "응답해도 되는 지점"을 함께 표시해, 그 지점의 응답은 False cutoff로 세지 않기</li>
       <li><strong>Streaming fine-tuning:</strong> 쉼 동안 여러 시점에서 판단하도록 학습해 SAVA처럼 버티는지 확인</li>
-      <li><strong>텍스트 + 음성:</strong> 서로 다른 쉼을 놓치므로 두 단서를 합친 모델</li>
+      <li><strong>단서 합치기:</strong> 모델마다 놓치는 쉼이 다르므로, 음성에 전사(텍스트)를 더하거나 여러 모델의 판단을 합친 모델</li>
       <li><strong>사람이 녹음한 Test:</strong> 사람이 AI와 대화하며 녹음하고 직접 라벨링</li>
     </ul>
   </section>

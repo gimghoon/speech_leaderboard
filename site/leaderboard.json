@@ -1902,7 +1902,7 @@
   {
    "run_id": "live_kit_turn_detector_adapter__turn_detector_v1.1",
    "name": "LiveKit Turn Detector v1.1",
-   "kind": "open",
+   "kind": "cloud",
    "measured_by": "livekit",
    "measured_on": null,
    "note": null,
